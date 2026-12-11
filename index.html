@@ -4,126 +4,52 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>مداد | فيديو واحد، أربعة أشكال من المحتوى</title>
-  <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@500;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
-    :root {
-      --bg-deep: #070b14;
-      --bg-glow-gold: rgba(245, 158, 11, 0.22);
-      --bg-glow-teal: rgba(20, 184, 166, 0.2);
-      --card: rgba(13, 21, 38, 0.92);
-      --field: rgba(20, 32, 56, 0.95);
-      --text: #f8fafc;
-      --muted: #9fb0c7;
-      --gold: #f59e0b;
-      --gold-bright: #fbbf24;
-      --teal: #14b8a6;
-      --border: rgba(251, 191, 36, 0.24);
-    }
-
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      font-family: "IBM Plex Sans Arabic", system-ui, sans-serif;
-      background:
-        radial-gradient(circle at 50% -5%, var(--bg-glow-gold) 0%, transparent 45%),
-        radial-gradient(circle at 12% 18%, var(--bg-glow-teal) 0%, transparent 40%),
-        var(--bg-deep);
-      color: var(--text);
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #090d18;
+      color: #f8fafc;
       min-height: 100vh;
       font-size: 16px;
-      line-height: 1.75;
+      line-height: 1.7;
     }
-
-    .wrap { max-width: 660px; margin: 0 auto; padding: 18px 16px 64px; }
-    h1, h2, h3, .logo { font-family: "Alexandria", sans-serif; }
-
+    .wrap { max-width: 680px; margin: 0 auto; padding: 18px 16px 64px; }
     #screenLang { padding-top: 32px; text-align: center; }
-    .lang-title {
-      font-size: 2.2rem;
-      font-weight: 700;
-      margin-bottom: 8px;
-      background: linear-gradient(90deg, #ffffff 0%, #fde68a 55%, #5eead4 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-    .lang-sub { color: var(--muted); margin-bottom: 22px; font-size: 0.98rem; }
+    .lang-title { font-size: 2rem; font-weight: 700; color: #fbbf24; margin-bottom: 8px; }
+    .lang-sub { color: #94a3b8; margin-bottom: 20px; font-size: 0.95rem; }
     .lang-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
     .lang-btn {
-      background: var(--card);
+      background: #111827;
       color: #fff;
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 20px 14px;
+      border: 1px solid #334155;
+      border-radius: 14px;
+      padding: 18px 12px;
       font: inherit;
       cursor: pointer;
-      touch-action: manipulation;
-      transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
     }
-    .lang-btn:hover, .lang-btn:active {
-      border-color: var(--gold-bright);
-      box-shadow: 0 10px 26px rgba(245, 158, 11, 0.22);
-      transform: translateY(-1px);
-    }
-    .lang-btn strong { display: block; font-size: 1.12rem; margin-bottom: 4px; }
-    .lang-btn span { color: var(--gold-bright); font-size: 0.9rem; font-weight: 600; }
-
+    .lang-btn strong { display: block; font-size: 1.08rem; margin-bottom: 4px; }
+    .lang-btn span { color: #fbbf24; font-size: 0.9rem; }
     #screenApp { display: none; }
-
     header {
       display: flex;
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
       gap: 8px;
-      padding-bottom: 14px;
-      margin-bottom: 26px;
-      border-bottom: 1px solid rgba(148, 163, 184, 0.18);
+      padding-bottom: 12px;
+      margin-bottom: 20px;
+      border-bottom: 1px solid #1e293b;
     }
     .nav { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-
-    .logo {
-      font-size: 1.45rem;
-      font-weight: 700;
-      background: linear-gradient(90deg, #fff 0%, var(--gold-bright) 60%, #5eead4 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-
+    .brand { font-size: 1.35rem; font-weight: 700; color: #fbbf24; }
     button {
       font: inherit;
       cursor: pointer;
       border: none;
-      border-radius: 11px;
-      padding: 9px 15px;
+      border-radius: 10px;
+      padding: 9px 14px;
       font-weight: 600;
-      touch-action: manipulation;
-      transition: all 0.14s ease;
     }
-
-    .tab-btn {
-      background: rgba(255, 255, 255, 0.03);
-      color: var(--text);
-      border: 1px solid rgba(148, 163, 184, 0.22);
-      font-size: 0.92rem;
-    }
-    .tab-btn.active {
-      background: linear-gradient(135deg, var(--gold) 0%, #d97706 60%, #0d9488 140%);
-      border-color: transparent;
-      color: #070b14;
-      font-weight: 700;
-      box-shadow: 0 6px 20px rgba(245, 158, 11, 0.32);
-    }
-
-    .ghost-btn {
-      background: var(--field);
-      color: var(--text);
-      border: 1px solid rgba(148, 163, 184, 0.22);
-      font-size: 0.9rem;
-    }
-    .ghost-btn:hover { border-color: var(--gold-bright); }
-
-    .main-btn {
-      background: linear-gradient(135deg, var(--gold-bright) 0%, var(--gold) 55%, var(--teal) 145%);
-      color: #070b14;
-      font-weight: 700;
-      padding: 12px 24px;
-      box-shadow: 0 10px
+    .tab-btn { background: #111827; color: #e2e8f0; border: 1px solid #334155; font-size: 0.9rem; }
+    .tab-btn.active { background: #f59e0b; color: #090d18; border-color: #f59
