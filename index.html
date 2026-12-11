@@ -8,21 +8,24 @@
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: system-ui, -apple-system, sans-serif;
-      background: #0b0a17;
-      color: #f5f3ff;
+      background: radial-gradient(circle at 80% 0%, rgba(251, 191, 36, 0.14), transparent 45%),
+                  radial-gradient(circle at 15% 15%, rgba(45, 212, 191, 0.12), transparent 42%),
+                  #060913;
+      color: #f8fafc;
       min-height: 100vh;
       font-size: 16px;
       line-height: 1.7;
     }
-    .wrap { max-width: 680px; margin: 0 auto; padding: 18px 16px 64px; }
+    .wrap { max-width: 720px; margin: 0 auto; padding: 14px 14px 64px; }
+
     #screenLang { display: block; padding-top: 32px; text-align: center; }
-    .lang-title { font-size: 2rem; font-weight: 700; color: #fff; margin-bottom: 8px; }
-    .lang-sub { color: #b5aed4; margin-bottom: 20px; font-size: 0.95rem; }
+    .lang-title { font-size: 2rem; font-weight: 800; color: #fbbf24; margin-bottom: 8px; }
+    .lang-sub { color: #94a3b8; margin-bottom: 20px; font-size: 0.95rem; }
     .lang-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
     .lang-btn {
-      background: #17122b;
-      color: #fff;
-      border: 1px solid #352963;
+      background: #0d1324;
+      color: #f8fafc;
+      border: 1px solid rgba(251, 191, 36, 0.25);
       border-radius: 14px;
       padding: 18px 12px;
       font: inherit;
@@ -30,61 +33,115 @@
     }
     .lang-btn * { pointer-events: none; }
     .lang-btn strong { display: block; font-size: 1.08rem; margin-bottom: 4px; }
-    .lang-btn span { color: #8b7cff; font-size: 0.9rem; }
+    .lang-btn span { color: #2dd4bf; font-size: 0.9rem; font-weight: 600; }
+
     #screenApp { display: none; }
+
     header {
       display: flex;
-      justify-content: space-between;
       align-items: center;
-      flex-wrap: wrap;
-      gap: 8px;
+      justify-content: space-between;
+      gap: 6px;
       padding-bottom: 12px;
       margin-bottom: 20px;
-      border-bottom: 1px solid #261f42;
+      border-bottom: 1px solid rgba(251, 191, 36, 0.2);
+      overflow-x: auto;
+      white-space: nowrap;
     }
-    .nav { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-    .brand { font-size: 1.35rem; font-weight: 700; color: #8b7cff; }
+    .top-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: nowrap;
+      width: 100%;
+    }
+    .brand {
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: #fbbf24;
+      margin-inline-start: auto;
+      padding-inline-start: 6px;
+      flex-shrink: 0;
+    }
+
     button {
       font: inherit;
       cursor: pointer;
       border: none;
       border-radius: 10px;
-      padding: 9px 14px;
+      padding: 8px 11px;
       font-weight: 600;
+      flex-shrink: 0;
     }
-    .tab-btn { background: #17122b; color: #e6e2f7; border: 1px solid #2e2554; font-size: 0.9rem; }
-    .tab-btn.active { background: #6d5dfc; color: #fff; border-color: #6d5dfc; }
-    .ghost-btn { background: #221b3d; color: #f5f3ff; border: 1px solid #352963; font-size: 0.9rem; }
-    .main-btn { background: #6d5dfc; color: #fff; padding: 11px 22px; font-weight: 700; }
+    .tab-btn {
+      background: #0d1324;
+      color: #e2e8f0;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      font-size: 0.84rem;
+    }
+    .tab-btn.active {
+      background: linear-gradient(135deg, #fbbf24, #d97706);
+      color: #060913;
+      border-color: #fbbf24;
+      font-weight: 700;
+    }
+    .main-btn {
+      background: linear-gradient(135deg, #fbbf24, #f59e0b);
+      color: #060913;
+      padding: 11px 22px;
+      font-weight: 800;
+      border: 1px solid #fde68a;
+    }
     .main-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .ghost-btn {
+      background: #131c33;
+      color: #f8fafc;
+      border: 1px solid rgba(45, 212, 191, 0.35);
+      font-size: 0.88rem;
+    }
+
     h1 { font-size: 1.85rem; line-height: 1.25; color: #fff; margin-bottom: 8px; }
-    h2 { font-size: 1.2rem; color: #fff; margin-bottom: 10px; }
+    h2 { font-size: 1.2rem; color: #fbbf24; margin-bottom: 10px; }
     h3 { font-size: 1rem; color: #fff; margin-bottom: 4px; }
-    .sub { color: #b5aed4; margin-bottom: 18px; font-size: 0.95rem; }
+    .sub { color: #94a3b8; margin-bottom: 18px; font-size: 0.95rem; }
+
     .card {
-      background: #151126;
-      border: 1px solid #292147;
+      background: rgba(13, 19, 36, 0.92);
+      border: 1px solid rgba(251, 191, 36, 0.2);
       border-radius: 16px;
       padding: 18px;
       margin-bottom: 14px;
     }
     .field { margin-bottom: 14px; }
-    label { display: block; margin-bottom: 6px; font-weight: 600; font-size: 0.94rem; }
+    label { display: block; margin-bottom: 6px; font-weight: 600; font-size: 0.94rem; color: #f1f5f9; }
     input, select {
       width: 100%;
-      background: #1f1938;
+      background: #080d1a;
       color: #fff;
-      border: 1px solid #352963;
+      border: 1px solid rgba(45, 212, 191, 0.28);
       border-radius: 10px;
       padding: 11px 12px;
       font: inherit;
     }
-    .hint { color: #b5aed4; font-size: 0.9rem; margin-bottom: 10px; }
-    .row-end { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+    input:focus, select:focus {
+      outline: none;
+      border-color: #fbbf24;
+    }
+    .hint { color: #94a3b8; font-size: 0.9rem; margin-bottom: 10px; }
+
+    .action-right {
+      display: flex;
+      justify-content: flex-start;
+      margin-top: 10px;
+    }
+    html[dir="ltr"] .action-right {
+      justify-content: flex-end;
+    }
+
     .row-start { display: flex; justify-content: flex-start; gap: 8px; flex-wrap: wrap; }
     .plan-item {
-      background: #1f1938;
-      border: 1px solid #2e2554;
+      background: #080d1a;
+      border: 1px solid rgba(251, 191, 36, 0.18);
       border-radius: 12px;
       padding: 12px;
       margin-bottom: 10px;
@@ -93,20 +150,20 @@
       margin-top: 8px;
       padding: 10px;
       border-radius: 8px;
-      background: #100c1f;
-      border: 1px dashed #6d5dfc;
-      color: #dcd6ff;
+      background: #060913;
+      border: 1px dashed #2dd4bf;
+      color: #99f6e4;
       font-family: monospace;
       word-break: break-all;
       font-size: 0.88rem;
     }
     .alert { display: none; margin-top: 12px; padding: 10px 12px; border-radius: 10px; font-size: 0.9rem; }
     .alert.err { display: block; background: #450a0a; color: #fecaca; border: 1px solid #991b1b; }
-    .alert.ok { display: block; background: #064e3b; color: #a7f3d0; border: 1px solid #047857; }
+    .alert.ok { display: block; background: #042f2e; color: #99f6e4; border: 1px solid #0d9488; }
     .out-box {
       white-space: pre-wrap;
-      background: #1f1938;
-      border: 1px solid #2e2554;
+      background: #080d1a;
+      border: 1px solid rgba(45, 212, 191, 0.25);
       border-radius: 12px;
       padding: 14px;
       margin-top: 8px;
@@ -153,12 +210,10 @@
 
     <div id="screenApp">
       <header>
-        <div class="nav">
+        <div class="top-row">
           <button type="button" class="tab-btn active" data-t="home" onclick="medadOpenTab('home')">الرئيسية</button>
-          <button type="button" class="tab-btn" data-t="plans" onclick="medadOpenTab('plans')">الباقات والدفع</button>
+          <button type="button" class="tab-btn" data-t="plans" onclick="medadOpenTab('plans')">الباقات</button>
           <button type="button" class="tab-btn" data-t="dash" onclick="medadOpenTab('dash')">لوحة التحكم</button>
-        </div>
-        <div class="nav">
           <button type="button" class="tab-btn" onclick="showMedadLangScreen()">اللغة</button>
           <span class="brand">مداد</span>
         </div>
@@ -187,10 +242,7 @@
             </select>
           </div>
           <p id="fHint" class="hint">أدخل بريدك لعرض رصيدك وخطتك.</p>
-          <div class="row-start">
-            <button type="button" class="ghost-btn" onclick="medadResetCredits()">إعادة ضبط النقاط (3)</button>
-          </div>
-          <div class="row-end">
+          <div class="action-right">
             <button type="submit" id="genBtn" class="main-btn">توليد المحتوى</button>
           </div>
           <div id="genAlert" class="alert"></div>
@@ -270,353 +322,5 @@
               <label for="editMethods">طرق الدفع</label>
               <input id="editMethods" type="text">
             </div>
-            <div class="field">
-              <label for="bInput">عنوان محفظة Binance أو Pay ID</label>
-              <input id="bInput" type="text">
-            </div>
-            <div class="field">
-              <label for="waInput">رقم واتساب لاستلام إشعارات الدفع</label>
-              <input id="waInput" type="text">
-            </div>
-            <div class="row-start">
-              <button type="button" class="main-btn" onclick="medadSaveSettings()">حفظ التعديلات</button>
-              <button type="button" class="ghost-btn" onclick="medadResetSettings()">استعادة الافتراضي</button>
-              <button type="button" class="ghost-btn" onclick="medadLockDash()">قفل لوحة التحكم</button>
-            </div>
-          </div>
-          <p class="hint" style="margin-bottom:0;">التجربة المجانية الدائمة مفعّلة حصرياً لبريد <strong>shhabbdalnasr6@gmail.com</strong> فقط.</p>
-          <div id="dashAlert" class="alert"></div>
-        </div>
-      </section>
-    </div>
-  </div>
-
-  <script>
-    (function () {
-      var OWNER = "shhabbdalnasr6@gmail.com";
-      var DASH_PASS = "aA@56780";
-      var DEF_PLAN1 = "الباقة المجانية (Free) — 0$ (3 محاولات مجانية)";
-      var DEF_PLAN2 = "باقة صناع المحتوى — 9$ / شهرياً عبر Binance";
-      var DEF_PLAN3 = "الباقة المفتوحة — 19$ / شهرياً عبر Binance";
-      var DEF_METHODS = "Binance (محفظة USDT / Pay ID)";
-      var DEF_WALLET = "";
-      var DEF_WA = "0115211181";
-
-      var mem = {};
-      var dashAuth = false;
-
-      function readS(k) {
-        try { if (window.localStorage) return window.localStorage.getItem(k); } catch (e) {}
-        return mem.hasOwnProperty(k) ? mem[k] : null;
-      }
-
-      function writeS(k, v) {
-        mem[k] = String(v);
-        try { if (window.localStorage) window.localStorage.setItem(k, String(v)); } catch (e) {}
-      }
-
-      function syncDashLock() {
-        var l = document.getElementById("dashLocked");
-        var u = document.getElementById("dashUnlocked");
-        if (l) l.style.display = dashAuth ? "none" : "block";
-        if (u) u.style.display = dashAuth ? "block" : "none";
-      }
-
-      window.medadOpenTab = function (name) {
-        var tabs = document.querySelectorAll(".tab-btn[data-t]");
-        for (var i = 0; i < tabs.length; i++) {
-          if (tabs[i].getAttribute("data-t") === name) tabs[i].classList.add("active");
-          else tabs[i].classList.remove("active");
-        }
-        var panels = document.querySelectorAll(".tab-panel");
-        for (var j = 0; j < panels.length; j++) {
-          if (panels[j].id === "t-" + name) panels[j].classList.add("active-panel");
-          else panels[j].classList.remove("active-panel");
-        }
-        if (name === "dash") syncDashLock();
-      };
-
-      function setAlert(id, text, type) {
-        var el = document.getElementById(id);
-        if (!el) return;
-        el.textContent = text;
-        el.className = "alert " + (type || "ok");
-      }
-
-      window.medadUnlockDash = function () {
-        var val = document.getElementById("dashPassInput").value;
-        if (val === DASH_PASS) {
-          dashAuth = true;
-          document.getElementById("dashPassInput").value = "";
-          document.getElementById("lockAlert").className = "alert";
-          syncDashLock();
-        } else {
-          setAlert("lockAlert", "كلمة السر غير صحيحة.", "err");
-        }
-      };
-
-      window.medadLockDash = function () {
-        dashAuth = false;
-        syncDashLock();
-      };
-
-      function getS() {
-        var out = {
-          plan1: DEF_PLAN1,
-          plan2: DEF_PLAN2,
-          plan3: DEF_PLAN3,
-          methods: DEF_METHODS,
-          wallet: DEF_WALLET,
-          whatsapp: DEF_WA
-        };
-        try {
-          var raw = readS("medad_settings_v80");
-          if (raw) {
-            var p = JSON.parse(raw);
-            if (p && typeof p === "object") {
-              if (p.plan1) out.plan1 = p.plan1;
-              if (p.plan2) out.plan2 = p.plan2;
-              if (p.plan3) out.plan3 = p.plan3;
-              if (p.methods) out.methods = p.methods;
-              if (typeof p.wallet === "string") out.wallet = p.wallet;
-              if (p.whatsapp) out.whatsapp = p.whatsapp;
-            }
-          }
-        } catch (e) {}
-        return out;
-      }
-
-      function saveS(obj) {
-        writeS("medad_settings_v80", JSON.stringify(obj));
-        renderSettings();
-      }
-
-      function normalizeWa(num) {
-        var digits = String(num || "").replace(/\D+/g, "");
-        if (!digits) return "249115211181";
-        if (digits.indexOf("0") === 0 && digits.length === 10) return "249" + digits.slice(1);
-        return digits;
-      }
-
-      function renderSettings() {
-        var s = getS();
-        document.getElementById("editPlan1").value = s.plan1;
-        document.getElementById("editPlan2").value = s.plan2;
-        document.getElementById("editPlan3").value = s.plan3;
-        document.getElementById("editMethods").value = s.methods;
-        document.getElementById("bInput").value = s.wallet;
-        document.getElementById("waInput").value = s.whatsapp || DEF_WA;
-
-        document.getElementById("payMethodsView").textContent = "طرق الدفع: " + (s.methods || "Binance");
-        document.getElementById("bView").textContent = s.wallet
-          ? "عنوان / Pay ID الخاص بـ Binance: " + s.wallet
-          : "لم يتم حفظ عنوان Binance بعد.";
-        document.getElementById("waTargetView").textContent = "رقم واتساب الاستلام: " + (s.whatsapp || DEF_WA);
-
-        var plans = [s.plan1, s.plan2, s.plan3].filter(Boolean);
-        var listEl = document.getElementById("plansList");
-        var selEl = document.getElementById("payPlanSelect");
-        listEl.innerHTML = "";
-        selEl.innerHTML = "";
-
-        for (var idx = 0; idx < plans.length; idx++) {
-          var pText = plans[idx];
-          var opt = document.createElement("option");
-          opt.value = pText;
-          opt.textContent = pText;
-          selEl.appendChild(opt);
-
-          var box = document.createElement("div");
-          box.className = "plan-item";
-          var title = document.createElement("h3");
-          title.textContent = pText;
-          var btn = document.createElement("button");
-          btn.type = "button";
-          btn.className = idx === 0 ? "ghost-btn" : "main-btn";
-          btn.style.marginTop = "8px";
-          btn.textContent = "اختيار هذه الباقة";
-          btn.onclick = (function (txt) {
-            return function () {
-              selEl.value = txt;
-              var w = getS().wallet;
-              setAlert("payAlert", w ? txt + " — حوّل إلى Binance: " + w + " ثم أرسل الإشعار أدناه." : txt + " — أرسل إشعار الدفع أدناه.", "ok");
-            };
-          })(pText);
-          box.appendChild(title);
-          box.appendChild(btn);
-          listEl.appendChild(box);
-        }
-      }
-
-      window.medadSaveSettings = function () {
-        saveS({
-          plan1: document.getElementById("editPlan1").value.trim() || DEF_PLAN1,
-          plan2: document.getElementById("editPlan2").value.trim() || DEF_PLAN2,
-          plan3: document.getElementById("editPlan3").value.trim() || DEF_PLAN3,
-          methods: document.getElementById("editMethods").value.trim() || DEF_METHODS,
-          wallet: document.getElementById("bInput").value.trim(),
-          whatsapp: document.getElementById("waInput").value.trim() || DEF_WA
-        });
-        setAlert("dashAlert", "تم حفظ الباقات وطرق الدفع ورقم واتساب.", "ok");
-      };
-
-      window.medadResetSettings = function () {
-        saveS({
-          plan1: DEF_PLAN1,
-          plan2: DEF_PLAN2,
-          plan3: DEF_PLAN3,
-          methods: DEF_METHODS,
-          wallet: DEF_WALLET,
-          whatsapp: DEF_WA
-        });
-        setAlert("dashAlert", "تمت استعادة الإعدادات الافتراضية.", "ok");
-      };
-
-      window.medadCopyWallet = function () {
-        var w = (getS().wallet || "").trim();
-        if (!w) return setAlert("payAlert", "لا يوجد عنوان Binance محفوظ لنسخه.", "err");
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(w).then(function () {
-            setAlert("payAlert", "تم نسخ عنوان Binance.", "ok");
-          }, function () {
-            setAlert("payAlert", "تعذر النسخ.", "err");
-          });
-        }
-      };
-
-      window.medadSendWa = function () {
-        var s = getS();
-        var waNum = normalizeWa(s.whatsapp || DEF_WA);
-        var plan = document.getElementById("payPlanSelect").value || "";
-        var sender = document.getElementById("paySender").value.trim();
-        var fileInput = document.getElementById("payReceiptFile");
-        var fileObj = fileInput && fileInput.files && fileInput.files[0];
-        var fileNote = fileObj ? " (ملف الإشعار: " + fileObj.name + " - أرفقه في محادثة واتساب)" : "";
-
-        var lines = [
-          "إشعار دفع جديد - منصة مداد",
-          "الباقة: " + plan,
-          "طريقة الدفع: " + (s.methods || "Binance")
-        ];
-        if (sender) lines.push("بيانات التحويل: " + sender);
-        if (fileNote) lines.push(fileNote);
-
-        var url = "https://wa.me/" + waNum + "?text=" + encodeURIComponent(lines.join("\n"));
-        window.open(url, "_blank", "noopener,noreferrer");
-        setAlert("payAlert", "تم فتح واتساب على الرقم " + (s.whatsapp || DEF_WA) + ".", "ok");
-      };
-
-      function isOwner(email) {
-        return String(email || "").trim().toLowerCase() === OWNER.toLowerCase();
-      }
-
-      function credKey(email) {
-        return "medad_c_v80_" + encodeURIComponent(String(email || "guest").trim().toLowerCase() || "guest");
-      }
-
-      function getCreds(email) {
-        if (isOwner(email)) return 999999;
-        var k = credKey(email);
-        var raw = readS(k);
-        if (raw === null) {
-          writeS(k, "3");
-          return 3;
-        }
-        var n = Number(raw);
-        return isFinite(n) && n >= 0 ? Math.floor(n) : 3;
-      }
-
-      function setCreds(email, val) {
-        if (isOwner(email)) return;
-        writeS(credKey(email), String(Math.max(0, Math.floor(Number(val) || 0))));
-        window.medadRefreshState();
-      }
-
-      window.medadRefreshState = function () {
-        var em = document.getElementById("fEmail").value.trim();
-        var owner = isOwner(em);
-        var cText = owner ? "دائم (للأبد)" : String(getCreds(em));
-        var pText = owner ? "VIP دائم (خاص بالمالك)" : "Free";
-        var line = em ? "البريد: " + em + " | المحاولات المتبقية: " + cText + " | الخطة: " + pText : "أدخل بريدك لعرض رصيدك وخطتك.";
-        document.getElementById("fHint").textContent = line;
-        document.getElementById("dInfo").textContent = line;
-      };
-
-      window.medadResetCredits = function () {
-        var em = document.getElementById("fEmail").value.trim();
-        if (isOwner(em)) {
-          window.medadRefreshState();
-          return setAlert("genAlert", "بريد المالك يملك تجربة مجانية دائمة بالفعل.", "ok");
-        }
-        setCreds(em, 3);
-        setAlert("genAlert", "تمت إعادة ضبط الرصيد إلى 3 نقاط.", "ok");
-      };
-
-      window.medadSubmitGen = function (e) {
-        if (e && e.preventDefault) e.preventDefault();
-        var email = document.getElementById("fEmail").value.trim();
-        var url = document.getElementById("fUrl").value.trim();
-        var format = document.getElementById("fFormat").value;
-        var owner = isOwner(email);
-        var creds = getCreds(email);
-
-        if (!owner && creds <= 0) return setAlert("genAlert", "انتهت المحاولات المجانية (0).", "err");
-
-        var btn = document.getElementById("genBtn");
-        btn.disabled = true;
-        btn.textContent = "جاري التوليد...";
-
-        function doneBtn() {
-          btn.disabled = false;
-          btn.textContent = "توليد المحتوى";
-        }
-
-        fetch("/api/smart-service", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            email: email,
-            url: url,
-            format: format,
-            lang: window.__medadLang || "ar",
-            credits: creds
-          })
-        }).then(function (res) {
-          return res.json().catch(function () { return {}; }).then(function (data) {
-            return { ok: res.ok, status: res.status, data: data };
-          });
-        }).then(function (out) {
-          doneBtn();
-          if (!out.ok || !out.data.content) {
-            return setAlert("genAlert", out.data.error || "تعذر التوليد (" + out.status + ")", "err");
-          }
-          if (!owner) setCreds(email, typeof out.data.credits === "number" ? out.data.credits : creds - 1);
-          document.getElementById("resText").textContent = out.data.content;
-          document.getElementById("resBox").style.display = "block";
-          setAlert("genAlert", "تم التوليد بنجاح.", "ok");
-        }, function (err) {
-          doneBtn();
-          setAlert("genAlert", "تعذر إتمام الطلب: " + (err && err.message ? err.message : "حاول مرة أخرى."), "err");
-        });
-      };
-
-      window.medadCopyText = function () {
-        var txt = document.getElementById("resText").textContent || "";
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(txt).then(function () {
-            setAlert("genAlert", "تم نسخ النص.", "ok");
-          }, function () {
-            setAlert("genAlert", "تعذر النسخ.", "err");
-          });
-        }
-      };
-
-      try {
-        renderSettings();
-        window.medadRefreshState();
-        syncDashLock();
-      } catch (e) {}
-    })();
-  </script>
-</body>
-</html>
+            <div class="
+ 
