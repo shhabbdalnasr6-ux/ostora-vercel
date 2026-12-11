@@ -3,133 +3,400 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>مداد | فيديو واحد، أربعة أشكال من المحتوى</title>
+  <title>مداد | اختر لغتك</title>
+  <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@500;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
+    :root {
+      --bg: #090714;
+      --surface: rgba(22, 17, 45, 0.88);
+      --field: rgba(34, 26, 68, 0.92);
+      --text: #f7f5ff;
+      --muted: #b7afd9;
+      --violet: #8b5cf6;
+      --cyan: #22d3ee;
+      --pink: #ec4899;
+      --border: rgba(167, 139, 250, 0.24);
+    }
+
     * { box-sizing: border-box; margin: 0; padding: 0; }
     [hidden] { display: none !important; }
+
     body {
-      font-family: system-ui, -apple-system, sans-serif;
-      background: #120e24;
-      color: #f5f3ff;
+      font-family: "IBM Plex Sans Arabic", system-ui, sans-serif;
+      background:
+        radial-gradient(circle at 15% 10%, rgba(139, 92, 246, 0.28), transparent 42%),
+        radial-gradient(circle at 88% 18%, rgba(34, 211, 238, 0.2), transparent 40%),
+        radial-gradient(circle at 50% 100%, rgba(236, 72, 153, 0.14), transparent 45%),
+        var(--bg);
+      color: var(--text);
       min-height: 100vh;
       line-height: 1.7;
     }
-    .wrap { max-width: 640px; margin: 0 auto; padding: 18px 16px 48px; }
+
+    .wrap { max-width: 680px; margin: 0 auto; padding: 18px 16px 64px; }
+    h1, h2, h3, .logo { font-family: "Alexandria", sans-serif; }
+
+    .lang-screen {
+      min-height: 86vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      text-align: center;
+      gap: 16px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0 auto;
+      padding: 6px 16px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, rgba(139, 92, 246, 0.22), rgba(34, 211, 238, 0.18));
+      border: 1px solid rgba(34, 211, 238, 0.4);
+      color: #e0faff;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    .lang-title {
+      font-size: clamp(2rem, 6.2vw, 2.9rem);
+      background: linear-gradient(90deg, #ffffff 0%, #c4b5fd 55%, #67e8f9 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .lang-sub { color: var(--muted); font-size: 0.98rem; }
+
+    .lang-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 8px;
+    }
+
+    .lang-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px 14px;
+      color: #fff;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      font: inherit;
+      transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .lang-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--cyan);
+      box-shadow: 0 12px 28px rgba(34, 211, 238, 0.16);
+    }
+
+    .lang-name { font-weight: 700; font-size: 1.08rem; }
+    .lang-hello { color: #67e8f9; font-size: 0.9rem; }
+
     header {
-      display: flex; align-items: center; justify-content: space-between;
-      gap: 8px; flex-wrap: wrap; margin-bottom: 24px; padding-bottom: 12px;
-      border-bottom: 1px solid rgba(255,255,255,0.12);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 24px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
     }
+
     .nav { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-    .logo { font-size: 1.35rem; font-weight: 700; color: #fff; }
+
+    .logo {
+      font-size: 1.45rem;
+      font-weight: 700;
+      background: linear-gradient(90deg, #fff, #a78bfa, #22d3ee);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
     button {
-      font: inherit; cursor: pointer; border: none; border-radius: 10px;
-      padding: 8px 14px; font-weight: 600;
+      font: inherit;
+      cursor: pointer;
+      border: none;
+      border-radius: 12px;
+      padding: 8px 14px;
+      font-weight: 600;
+      transition: all 0.16s ease;
     }
+
     .nav-btn {
-      background: transparent; color: #f5f3ff;
-      border: 1px solid rgba(255,255,255,0.14); font-size: 0.9rem;
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--text);
+      border: 1px solid var(--border);
+      font-size: 0.9rem;
     }
-    .nav-btn.active { background: #7c5cff; border-color: #7c5cff; color: #fff; }
-    .primary { background: #7c5cff; color: #fff; padding: 11px 22px; }
+
+    .nav-btn.active {
+      background: linear-gradient(135deg, var(--violet), #6d28d9);
+      border-color: transparent;
+      color: #fff;
+      box-shadow: 0 6px 20px rgba(139, 92, 246, 0.35);
+    }
+
+    .primary {
+      background: linear-gradient(135deg, var(--violet) 0%, #5b21b6 55%, #0891b2 135%);
+      color: #fff;
+      padding: 12px 24px;
+      box-shadow: 0 10px 26px rgba(124, 58, 237, 0.35);
+    }
+
+    .primary:hover:not(:disabled) {
+      filter: brightness(1.08);
+      transform: translateY(-1px);
+    }
+
     .primary:disabled { opacity: 0.6; cursor: not-allowed; }
-    h1 { font-size: 1.9rem; line-height: 1.25; margin-bottom: 10px; color: #fff; }
-    .sub { color: #b8b1d4; margin-bottom: 20px; }
+
+    h1 {
+      font-size: clamp(1.85rem, 5.8vw, 2.7rem);
+      line-height: 1.24;
+      margin-bottom: 10px;
+      background: linear-gradient(90deg, #ffffff 10%, #ddd6fe 55%, #67e8f9 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    h2 { font-size: 1.25rem; margin-bottom: 10px; color: #fff; }
+    h3 { font-size: 1.06rem; margin-bottom: 4px; color: #fff; }
+    .sub { color: var(--muted); margin-bottom: 18px; font-size: 0.96rem; }
+
     .card {
-      background: #1b1633; border: 1px solid rgba(255,255,255,0.12);
-      border-radius: 18px; padding: 18px; margin-bottom: 16px;
+      background: var(--surface);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 20px 18px;
+      margin-bottom: 16px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.45);
     }
-    .field { margin-bottom: 14px; }
+
+    .plan-box {
+      background: var(--field);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 15px;
+      margin-bottom: 12px;
+    }
+
+    .price { font-size: 1.2rem; font-weight: 700; color: #67e8f9; margin: 4px 0; }
+
+    .wallet-box {
+      background: rgba(13, 10, 28, 0.85);
+      border: 1px dashed rgba(34, 211, 238, 0.5);
+      border-radius: 12px;
+      padding: 11px 12px;
+      color: #e0faff;
+      font-family: monospace;
+      word-break: break-all;
+      font-size: 0.9rem;
+      margin-top: 6px;
+    }
+
+    .field { margin-bottom: 15px; }
     label { display: block; margin-bottom: 6px; font-weight: 600; font-size: 0.95rem; }
-    input, select {
-      width: 100%; background: #262045; color: #fff;
-      border: 1px solid rgba(255,255,255,0.14); border-radius: 10px;
-      padding: 11px 12px; font: inherit;
+
+    input, select, textarea {
+      width: 100%;
+      background: var(--field);
+      color: #fff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font: inherit;
     }
-    .hint { color: #b8b1d4; font-size: 0.9rem; margin-bottom: 14px; }
-    .actions { display: flex; justify-content: flex-end; }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--cyan);
+      box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.14);
+    }
+
+    textarea { min-height: 82px; resize: vertical; }
+    .hint { color: var(--muted); font-size: 0.9rem; margin-bottom: 14px; }
+    .actions { display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap; }
+
     .msg {
-      margin-top: 12px; padding: 10px 12px; border-radius: 10px;
-      font-size: 0.9rem; background: #262045;
+      margin-top: 12px;
+      padding: 11px 13px;
+      border-radius: 12px;
+      font-size: 0.9rem;
+      background: var(--field);
+      border: 1px solid var(--border);
     }
-    .msg.err { background: #4a1520; color: #ffb3c1; }
-    .msg.ok { background: #133b2e; color: #86efac; }
+
+    .msg.err { background: rgba(127, 29, 29, 0.45); border-color: rgba(248, 113, 113, 0.5); color: #fecaca; }
+    .msg.ok { background: rgba(6, 78, 59, 0.45); border-color: rgba(52, 211, 153, 0.5); color: #a7f3d0; }
+
     .out {
-      white-space: pre-wrap; background: #262045; padding: 14px;
-      border-radius: 12px; margin-top: 10px;
+      white-space: pre-wrap;
+      background: var(--field);
+      border: 1px solid var(--border);
+      padding: 15px;
+      border-radius: 14px;
+      margin-top: 10px;
+      line-height: 1.85;
     }
   </style>
 </head>
 <body>
   <div class="wrap">
-    <header>
-      <div class="nav">
-        <button type="button" class="nav-btn active" data-tab="home">الرئيسية</button>
-        <button type="button" class="nav-btn" data-tab="plans">الباقات والدفع</button>
-        <button type="button" class="nav-btn" data-tab="dash">لوحة التحكم</button>
+    <section id="lang-screen" class="lang-screen">
+      <div class="badge">✦ مداد • Medad AI Studio</div>
+      <h1 class="lang-title">اختر لغتك</h1>
+      <p class="lang-sub">Choose your language • Choisissez votre langue • Elige tu idioma</p>
+
+      <div class="lang-grid">
+        <button type="button" class="lang-card" data-lang="ar">
+          <span class="lang-name">العربية</span>
+          <span class="lang-hello">أهلاً بك</span>
+        </button>
+        <button type="button" class="lang-card" data-lang="en">
+          <span class="lang-name">English</span>
+          <span class="lang-hello">Welcome</span>
+        </button>
+        <button type="button" class="lang-card" data-lang="fr">
+          <span class="lang-name">Français</span>
+          <span class="lang-hello">Bienvenue</span>
+        </button>
+        <button type="button" class="lang-card" data-lang="es">
+          <span class="lang-name">Español</span>
+          <span class="lang-hello">Bienvenido</span>
+        </button>
       </div>
-      <div class="logo">مداد</div>
-    </header>
-
-    <main id="tab-home">
-      <h1>فيديو واحد، أربعة أشكال من المحتوى</h1>
-      <p class="sub">الصق رابط يوتيوب أو مقال واختر الصيغة التي تريد نشرها.</p>
-
-      <form id="form" class="card">
-        <div class="field">
-          <label for="email">البريد الإلكتروني</label>
-          <input id="email" type="email" placeholder="you@example.com" required>
-        </div>
-        <div class="field">
-          <label for="url">رابط الفيديو أو المقال</label>
-          <input id="url" type="url" placeholder="https://..." required>
-        </div>
-        <div class="field">
-          <label for="format">الصيغة</label>
-          <select id="format">
-            <option value="مقال">مقال</option>
-            <option value="ملخص نقاط">ملخص نقاط</option>
-            <option value="منشور سوشيال ميديا">منشور سوشيال ميديا</option>
-            <option value="سكربت فيديو">سكربت فيديو</option>
-          </select>
-        </div>
-        <p id="hint" class="hint">أدخل بريدك لعرض رصيدك وخطتك.</p>
-        <div class="actions">
-          <button type="submit" id="btn" class="primary">توليد المحتوى</button>
-        </div>
-        <div id="msg" class="msg" hidden></div>
-      </form>
-
-      <div id="resCard" class="card" hidden>
-        <h2>المحتوى المولّد</h2>
-        <div id="out" class="out"></div>
-        <button type="button" id="copyBtn" class="nav-btn" style="margin-top:10px;">نسخ النص</button>
-      </div>
-    </main>
-
-    <section id="tab-plans" class="card" hidden>
-      <h2>الباقات والدفع</h2>
-      <p class="sub" style="margin-bottom:0;">تبدأ التجربة بـ 3 محاولات، ويتم خصم نقطة واحدة عند التوليد العادي.</p>
     </section>
 
-    <section id="tab-dash" class="card" hidden>
-      <h2>لوحة التحكم</h2>
-      <p id="dashInfo" class="hint">الرصيد: 3 | الخطة: Free</p>
-      <button type="button" id="permBtn" class="primary">التجربة المجانية الدائمة</button>
-      <div id="dashMsg" class="msg" hidden></div>
-    </section>
+    <div id="app-shell" hidden>
+      <header>
+        <div class="nav">
+          <button type="button" class="nav-btn active" data-tab="home">الرئيسية</button>
+          <button type="button" class="nav-btn" data-tab="plans">الباقات والدفع</button>
+          <button type="button" class="nav-btn" data-tab="dash">لوحة التحكم</button>
+        </div>
+        <div class="nav">
+          <button type="button" class="nav-btn" id="change-lang-btn">اللغة</button>
+          <span class="logo">مداد</span>
+        </div>
+      </header>
+
+      <main id="tab-home">
+        <h1>فيديو واحد، أربعة أشكال من المحتوى</h1>
+        <p class="sub">معلومات حقيقية من الرابط فقط بدون أي تأليف أو كلام عشوائي.</p>
+
+        <form id="form" class="card">
+          <div class="field">
+            <label for="email">البريد الإلكتروني</label>
+            <input id="email" type="email" placeholder="you@example.com" required>
+          </div>
+          <div class="field">
+            <label for="url">رابط الفيديو أو المقال</label>
+            <input id="url" type="url" placeholder="https://..." required>
+          </div>
+          <div class="field">
+            <label for="notes">نص أو معلومات حقيقية من المصدر (اختياري)</label>
+            <textarea id="notes" placeholder="الصق نص المقال أو ملخص الفيديو الحقيقي هنا إن لم يظهر بالكامل من الرابط..."></textarea>
+          </div>
+          <div class="field">
+            <label for="format">الصيغة</label>
+            <select id="format">
+              <option value="مقال">مقال</option>
+              <option value="ملخص نقاط">ملخص نقاط</option>
+              <option value="منشور سوشيال ميديا">منشور سوشيال ميديا</option>
+              <option value="سكربت فيديو">سكربت فيديو</option>
+            </select>
+          </div>
+          <p id="hint" class="hint">الرصيد: 3 | الخطة: Free</p>
+          <div class="actions">
+            <button type="submit" id="btn" class="primary">توليد المحتوى</button>
+          </div>
+          <div id="msg" class="msg" hidden></div>
+        </form>
+
+        <div id="resCard" class="card" hidden>
+          <h2>المحتوى المولّد</h2>
+          <div id="out" class="out"></div>
+          <button type="button" id="copyBtn" class="nav-btn" style="margin-top:10px;">نسخ النص</button>
+        </div>
+      </main>
+
+      <section id="tab-plans" class="card" hidden>
+        <h2>الباقات والدفع عبر Binance</h2>
+        <p class="sub">الدفع المباشر يتم عبر Binance (عنوان المحفظة / Binance Pay ID):</p>
+
+        <div class="field">
+          <label for="binanceAddressInput">عنوان محفظة Binance أو Pay ID للاستقبال</label>
+          <input id="binanceAddressInput" type="text" placeholder="أدخل عنوان محفظة Binance (USDT) أو Pay ID هنا">
+          <div class="actions" style="justify-content:flex-start;margin-top:8px;">
+            <button type="button" id="saveBinanceBtn" class="nav-btn">حفظ عنوان Binance</button>
+            <button type="button" id="copyBinanceBtn" class="nav-btn">نسخ العنوان</button>
+          </div>
+          <div id="binanceDisplay" class="wallet-box">لم يتم إدخال عنوان Binance بعد — اضغط حفظ عنوان Binance بعد إدخاله.</div>
+        </div>
+
+        <div class="plan-box">
+          <h3>الباقة المجانية (Free)</h3>
+          <div class="price">0$</div>
+          <p class="hint" style="margin-bottom:0;">3 محاولات مجانية، وتجربة مجانية دائمة حصرية لبريد shhabbdalnasr6@gmail.com.</p>
+        </div>
+
+        <div class="plan-box">
+          <h3>باقة صناع المحتوى</h3>
+          <div class="price">9$ / شهرياً عبر Binance</div>
+          <button type="button" class="primary pay-btn" data-plan="باقة صناع المحتوى (9$)">اختيار الدفع عبر Binance</button>
+        </div>
+
+        <div class="plan-box">
+          <h3>الباقة المفتوحة</h3>
+          <div class="price">19$ / شهرياً عبر Binance</div>
+          <button type="button" class="primary pay-btn" data-plan="الباقة المفتوحة (19$)">اختيار الدفع عبر Binance</button>
+        </div>
+
+        <div id="payMsg" class="msg" hidden></div>
+      </section>
+
+      <section id="tab-dash" class="card" hidden>
+        <h2>لوحة التحكم</h2>
+        <p id="dashInfo" class="hint">الرصيد: 3 | الخطة: Free</p>
+        <p class="sub" style="margin-bottom:0;">
+          التجربة المجانية الدائمة مفعّلة تلقائياً وحصرياً لبريد <strong>shhabbdalnasr6@gmail.com</strong> فقط.
+        </p>
+      </section>
+    </div>
   </div>
 
   <script>
-    const K_CRED = "medad_cred_final";
-    const K_PERM = "medad_perm_final";
+    const OWNER_EMAIL = "shhabbdalnasr6@gmail.com";
+    const K_CRED_PREFIX = "medad_cred_v4_";
+    const K_LANG = "medad_lang_choice";
+    const K_BINANCE = "medad_binance_wallet";
+
+    const langScreen = document.getElementById("lang-screen");
+    const appShell = document.getElementById("app-shell");
+    const changeLangBtn = document.getElementById("change-lang-btn");
+
     const emailEl = document.getElementById("email");
     const urlEl = document.getElementById("url");
+    const notesEl = document.getElementById("notes");
     const fmtEl = document.getElementById("format");
     const hintEl = document.getElementById("hint");
     const dashInfoEl = document.getElementById("dashInfo");
-    const permBtn = document.getElementById("permBtn");
-    const dashMsgEl = document.getElementById("dashMsg");
+
+    const binanceInput = document.getElementById("binanceAddressInput");
+    const saveBinanceBtn = document.getElementById("saveBinanceBtn");
+    const copyBinanceBtn = document.getElementById("copyBinanceBtn");
+    const binanceDisplay = document.getElementById("binanceDisplay");
+    const payMsgEl = document.getElementById("payMsg");
+
     const formEl = document.getElementById("form");
     const btnEl = document.getElementById("btn");
     const msgEl = document.getElementById("msg");
@@ -137,113 +404,9 @@
     const outEl = document.getElementById("out");
     const copyBtn = document.getElementById("copyBtn");
 
-    function isPerm() {
-      return localStorage.getItem(K_PERM) === "1";
-    }
-    function setPerm(v) {
-      localStorage.setItem(K_PERM, v ? "1" : "0");
-      syncUI();
-    }
-    function getCred() {
-      if (isPerm()) return 999;
-      const raw = localStorage.getItem(K_CRED);
-      if (raw === null) {
-        localStorage.setItem(K_CRED, "3");
-        return 3;
-      }
-      const n = Number(raw);
-      return Number.isFinite(n) && n >= 0 ? Math.floor(n) : 3;
-    }
-    function setCred(n) {
-      localStorage.setItem(K_CRED, String(Math.max(0, Math.floor(Number(n) || 0))));
-      syncUI();
-    }
-    function syncUI() {
-      const perm = isPerm();
-      const cred = perm ? "غير محدود (دائم)" : String(getCred());
-      const plan = perm ? "التجربة المجانية الدائمة" : "Free";
-      const em = emailEl.value.trim();
-      hintEl.textContent = em
-        ? `البريد: ${em} | الرصيد: ${cred} | الخطة: ${plan}`
-        : `أدخل بريدك لعرض رصيدك وخطتك. (${cred} | ${plan})`;
-      dashInfoEl.textContent = `الرصيد: ${cred} | الخطة: ${plan}`;
-      permBtn.textContent = perm ? "التجربة المجانية الدائمة مفعّلة ✓" : "التجربة المجانية الدائمة";
-    }
-    function showMsg(el, text, type) {
-      el.textContent = text;
-      el.className = "msg " + (type || "");
-      el.hidden = false;
+    function isOwnerEmail(email) {
+      return String(email || "").trim().toLowerCase() === OWNER_EMAIL.toLowerCase();
     }
 
-    syncUI();
-    emailEl.addEventListener("input", syncUI);
-
-    permBtn.addEventListener("click", () => {
-      setPerm(true);
-      showMsg(dashMsgEl, "تم تفعيل التجربة المجانية الدائمة.", "ok");
-    });
-
-    document.querySelectorAll(".nav-btn[data-tab]").forEach((b) => {
-      b.addEventListener("click", () => {
-        document.querySelectorAll(".nav-btn[data-tab]").forEach((x) => x.classList.remove("active"));
-        b.classList.add("active");
-        const t = b.dataset.tab;
-        document.getElementById("tab-home").hidden = t !== "home";
-        document.getElementById("tab-plans").hidden = t !== "plans";
-        document.getElementById("tab-dash").hidden = t !== "dash";
-      });
-    });
-
-    formEl.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      msgEl.hidden = true;
-      const perm = isPerm();
-      const cred = getCred();
-      if (!perm && cred <= 0) {
-        showMsg(msgEl, "انتهت المحاولات (0).", "err");
-        return;
-      }
-      btnEl.disabled = true;
-      btnEl.textContent = "جاري التوليد...";
-      try {
-        const r = await fetch("/api/smart-service", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            email: emailEl.value.trim(),
-            url: urlEl.value.trim(),
-            format: fmtEl.value,
-            credits: cred,
-            permanentTrial: perm
-          })
-        });
-        const d = await r.json().catch(() => ({}));
-        if (!r.ok || !d.content) {
-          showMsg(msgEl, d.error || "خطأ في التوليد (" + r.status + ")", "err");
-          return;
-        }
-        if (!perm) {
-          setCred(typeof d.credits === "number" ? d.credits : cred - 1);
-        }
-        outEl.textContent = d.content;
-        resCardEl.hidden = false;
-        showMsg(msgEl, "تم التوليد بنجاح.", "ok");
-      } catch (err) {
-        showMsg(msgEl, "خطأ في الاتصال: " + err.message, "err");
-      } finally {
-        btnEl.disabled = false;
-        btnEl.textContent = "توليد المحتوى";
-      }
-    });
-
-    copyBtn.addEventListener("click", async () => {
-      try {
-        await navigator.clipboard.writeText(outEl.textContent || "");
-        showMsg(msgEl, "تم النسخ.", "ok");
-      } catch {
-        showMsg(msgEl, "تعذر النسخ.", "err");
-      }
-    });
-  </script>
-</body>
-</html>
+    function getUserKey(email) {
+      const clean = String(email || "guest").trim().toLowerCase() || "guest";
