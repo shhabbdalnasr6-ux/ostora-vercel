@@ -3,17 +3,19 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>مداد | حوّل فيديو يوتيوب إلى محتوى جاهز للنشر</title>
+  <title>مداد | فيديو واحد، أربعة أشكال من المحتوى</title>
   <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@500;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #120f1f;
-      --card: #1c1830cc;
-      --text: #f3f1fa;
-      --muted: #b6afd0;
+      --bg: #0f0c1d;
+      --bg-grad: #1c1536;
+      --card: #19142c;
+      --input-bg: #221c3b;
+      --text: #f5f3ff;
+      --muted: #b5aed1;
       --accent: #7c5cff;
-      --accent2: #9b7dff;
-      --line: #ffffff1f;
+      --accent-hover: #6b48f5;
+      --border: rgba(255, 255, 255, 0.12);
     }
 
     * {
@@ -28,354 +30,329 @@
 
     body {
       font: 16px/1.7 "IBM Plex Sans Arabic", sans-serif;
-      background: radial-gradient(circle at top, #231b3f 0%, var(--bg) 60%);
+      background: radial-gradient(circle at 50% 0%, var(--bg-grad) 0%, var(--bg) 65%);
       color: var(--text);
       min-height: 100vh;
     }
 
     .wrap {
-      max-width: 960px;
+      max-width: 680px;
       margin: 0 auto;
-      padding: 20px 16px 48px;
+      padding: 18px 16px 56px;
     }
 
-    h1, h2, h3, .logo {
-      font-family: "Alexandria", sans-serif;
-    }
-
-    h1 {
-      font-size: clamp(1.7rem, 5vw, 2.7rem);
-      line-height: 1.25;
-      margin-bottom: 10px;
-    }
-
-    h2 {
-      font-size: 1.25rem;
-    }
-
-    nav {
+    .topbar {
       display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 28px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
       gap: 8px;
       flex-wrap: wrap;
-      align-items: center;
-      margin-bottom: 24px;
-      padding-bottom: 12px;
-      border-bottom: 1px solid var(--line);
     }
 
     .logo {
+      font-family: "Alexandria", sans-serif;
       font-size: 1.4rem;
       font-weight: 700;
-      margin-inline-end: auto;
+      color: #fff;
+      margin-inline-start: 6px;
     }
 
-    .card {
+    .nav-btn {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 14px;
+      font: inherit;
+      font-size: 0.9rem;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .nav-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .globe-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
       background: var(--card);
-      border: 1px solid var(--line);
-      border-radius: 16px;
-      padding: 18px;
-      margin-bottom: 16px;
+      border: 1px solid var(--border);
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+      cursor: pointer;
+      flex-shrink: 0;
     }
 
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 14px;
+    .hero {
+      margin-bottom: 22px;
+    }
+
+    h1 {
+      font-family: "Alexandria", sans-serif;
+      font-size: clamp(1.85rem, 6vw, 2.75rem);
+      line-height: 1.25;
+      font-weight: 700;
+      margin-bottom: 12px;
+      color: #fff;
+    }
+
+    .hero-sub {
+      color: var(--muted);
+      font-size: 1rem;
+      line-height: 1.7;
+    }
+
+    .form-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 22px 18px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+    }
+
+    .field {
+      margin-bottom: 18px;
     }
 
     label {
       display: block;
-      margin-bottom: 6px;
+      margin-bottom: 8px;
       font-weight: 600;
-      font-size: 0.95rem;
-    }
-
-    input, select, textarea {
-      width: 100%;
-      background: #120f1f;
+      font-size: 0.96rem;
       color: var(--text);
-      border: 1px solid var(--line);
-      border-radius: 10px;
-      padding: 11px 12px;
-      font: inherit;
     }
 
-    input:focus, select:focus, textarea:focus {
+    input,
+    select {
+      width: 100%;
+      background: var(--input-bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 13px 14px;
+      font: inherit;
+      font-size: 0.98rem;
+    }
+
+    input::placeholder {
+      color: #8f88ad;
+    }
+
+    input:focus,
+    select:focus {
       outline: none;
       border-color: var(--accent);
     }
 
-    button, .btn {
+    .hint-line {
+      margin-top: -8px;
+      margin-bottom: 18px;
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+    .submit-row {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 6px;
+    }
+
+    .submit-btn {
       background: var(--accent);
       color: #fff;
-      border: 0;
-      border-radius: 10px;
-      padding: 11px 16px;
+      border: none;
+      border-radius: 12px;
+      padding: 12px 24px;
       font: inherit;
       font-weight: 600;
+      font-size: 0.98rem;
       cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      text-decoration: none;
     }
 
-    button:hover:not(:disabled), .btn:hover {
-      background: var(--accent2);
+    .submit-btn:hover:not(:disabled) {
+      background: var(--accent-hover);
     }
 
-    button:disabled {
-      opacity: 0.6;
+    .submit-btn:disabled {
+      opacity: 0.65;
       cursor: not-allowed;
     }
 
-    .btn-ghost {
-      background: transparent;
-      border: 1px solid var(--line);
-      color: var(--text);
-    }
-
-    .btn-ghost.active {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #fff;
-    }
-
-    .muted {
-      color: var(--muted);
-      font-size: 0.92rem;
-    }
-
-    .status-msg {
-      margin-top: 12px;
-      padding: 11px 14px;
-      border-radius: 10px;
-      font-size: 0.92rem;
-      border: 1px solid var(--line);
-      background: #120f1fc7;
-    }
-
-    .status-msg.err {
-      border-color: #ef444480;
-      color: #fca5a5;
-      background: #450a0a80;
-    }
-
-    .status-msg.ok {
-      border-color: #10b98180;
-      color: #6ee7b7;
-      background: #064e3b80;
-    }
-
-    .output-box {
-      white-space: pre-wrap;
-      background: #120f1f;
-      border: 1px solid var(--line);
+    .msg-box {
+      margin-top: 14px;
+      padding: 12px 14px;
       border-radius: 12px;
-      padding: 15px;
-      margin-top: 12px;
-      line-height: 1.85;
+      font-size: 0.92rem;
+      border: 1px solid var(--border);
+      background: var(--input-bg);
     }
 
-    .row-actions {
+    .msg-box.err {
+      border-color: rgba(248, 113, 113, 0.5);
+      color: #fca5a5;
+      background: rgba(127, 29, 29, 0.35);
+    }
+
+    .msg-box.ok {
+      border-color: rgba(52, 211, 153, 0.5);
+      color: #6ee7b7;
+      background: rgba(6, 78, 59, 0.35);
+    }
+
+    .result-card {
+      margin-top: 18px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 20px 18px;
+    }
+
+    .result-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .result-head h2 {
+      font-family: "Alexandria", sans-serif;
+      font-size: 1.15rem;
+    }
+
+    .result-body {
+      white-space: pre-wrap;
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      line-height: 1.9;
+      font-size: 0.97rem;
+    }
+
+    .copy-btn {
+      margin-top: 12px;
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 16px;
+      font: inherit;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+
+    .panel-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 20px 18px;
+    }
+
+    .panel-card h2 {
+      font-family: "Alexandria", sans-serif;
+      font-size: 1.2rem;
+      margin-bottom: 10px;
+    }
+
+    .dash-actions {
+      margin-top: 16px;
       display: flex;
       gap: 10px;
       flex-wrap: wrap;
       align-items: center;
-      justify-content: space-between;
-      margin: 12px 0;
+    }
+
+    .muted {
+      color: var(--muted);
+      font-size: 0.93rem;
     }
   </style>
 </head>
 <body>
   <div class="wrap">
-    <nav>
-      <div class="logo">مداد</div>
-      <button type="button" class="btn-ghost active" data-view="home">الرئيسية</button>
-      <button type="button" class="btn-ghost" data-view="plans">الباقات والدفع</button>
-      <button type="button" class="btn-ghost" data-view="dash">لوحة التحكم</button>
-    </nav>
+    <header class="topbar">
+      <div class="brand-group">
+        <button type="button" class="nav-btn active" data-tab="home">الرئيسية</button>
+        <button type="button" class="nav-btn" data-tab="plans">الباقات والدفع</button>
+        <button type="button" class="nav-btn" data-tab="dashboard">لوحة التحكم</button>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <button type="button" class="globe-btn" id="reset-btn" title="إعادة ضبط النقاط إلى 3">🌐</button>
+        <span class="logo">مداد</span>
+      </div>
+    </header>
 
-    <section id="view-home">
-      <h1>حوّل الرابط إلى محتوى جاهز للنشر</h1>
-      <p class="muted" style="margin-bottom: 18px;">الصق رابط يوتيوب أو مقال واختر الصيغة التي تريد توليدها.</p>
+    <main id="tab-home">
+      <section class="hero">
+        <h1>فيديو واحد، أربعة أشكال من المحتوى</h1>
+        <p class="hero-sub">الصق رابط يوتيوب أو مقال واختر الصيغة التي تريد نشرها.</p>
+      </section>
 
-      <form id="medad-form" class="card">
-        <div class="grid">
-          <div>
-            <label for="user-email">البريد الإلكتروني</label>
-            <input id="user-email" type="email" value="shhabbdalnasr6@gmail.com" required>
-          </div>
-          <div>
-            <label for="source-url">رابط الفيديو أو المقال</label>
-            <input id="source-url" type="url" placeholder="https://www.youtube.com/watch?v=..." required>
-          </div>
-          <div>
-            <label for="content-format">الصيغة</label>
-            <select id="content-format">
-              <option value="مقال">مقال</option>
-              <option value="ملخص">ملخص</option>
-              <option value="منشور">منشور</option>
-              <option value="سكربت">سكربت</option>
-            </select>
-          </div>
+      <form id="content-form" class="form-card">
+        <div class="field">
+          <label for="email">البريد الإلكتروني</label>
+          <input id="email" type="email" placeholder="you@example.com" required>
         </div>
 
-        <div class="row-actions">
-          <div class="muted">
-            المحاولات المتبقية: <strong id="credits-display">3</strong> | الخطة: <strong>Free</strong>
-          </div>
-          <button type="submit" id="generate-btn">توليد المحتوى</button>
+        <div class="field">
+          <label for="url">رابط الفيديو أو المقال</label>
+          <input id="url" type="url" placeholder="https://..." required>
         </div>
 
-        <div id="form-status" class="status-msg" hidden></div>
+        <div class="field">
+          <label for="format">الصيغة</label>
+          <select id="format">
+            <option value="مقال">مقال</option>
+            <option value="ملخص نقاط">ملخص نقاط</option>
+            <option value="منشور سوشيال ميديا">منشور سوشيال ميديا</option>
+            <option value="سكربت فيديو">سكربت فيديو</option>
+          </select>
+        </div>
+
+        <p id="account-hint" class="hint-line">أدخل بريدك لعرض رصيدك وخطتك.</p>
+
+        <div class="submit-row">
+          <button type="submit" id="submit-btn" class="submit-btn">توليد المحتوى</button>
+        </div>
+
+        <div id="status-box" class="msg-box" hidden></div>
       </form>
 
-      <div id="output-card" class="card" hidden>
-        <div class="row-actions" style="margin-top: 0;">
-          <h2>النتيجة المولّدة</h2>
-          <span id="model-badge" class="muted"></span>
+      <section id="result-section" class="result-card" hidden>
+        <div class="result-head">
+          <h2>المحتوى المولّد</h2>
+          <span id="meta-info" class="muted"></span>
         </div>
-        <div id="output-text" class="output-box"></div>
-        <div class="row-actions" style="margin-bottom: 0;">
-          <button type="button" id="copy-output-btn" class="btn-ghost">نسخ المحتوى</button>
-        </div>
-      </div>
+        <div id="result-text" class="result-body"></div>
+        <button type="button" id="copy-btn" class="copy-btn">نسخ النص</button>
+      </section>
+    </main>
+
+    <section id="tab-plans" class="panel-card" hidden>
+      <h2>الباقات والدفع</h2>
+      <p class="muted">يبدأ الحساب بـ 3 محاولات مجانية، ويتم خصم محاولة واحدة تلقائياً عند نجاح التوليد.</p>
     </section>
 
-    <section id="view-plans" class="card" hidden>
-      <h2>الباقات والاستخدام</h2>
-      <p class="muted" style="margin-top: 8px;">
-        يبدأ الحساب بـ <strong>3</strong> محاولات مجانية، ويتم خصم نقطة واحدة تلقائياً عند نجاح كل عملية توليد عبر <code>/api/smart-service</code>.
-      </p>
-    </section>
-
-    <section id="view-dash" class="card" hidden>
+    <section id="tab-dashboard" class="panel-card" hidden>
       <h2>لوحة التحكم</h2>
-      <p class="muted" style="margin-top: 8px;">
-        البريد النشط: <strong id="dash-email">shhabbdalnasr6@gmail.com</strong> — الرصيد الحالي: <strong id="dash-credits">3</strong>
-      </p>
-    </section>
-  </div>
+      <p id="dash-summary" class="muted">أدخل بريدك لعرض رصيدك وخطتك.</p>
 
-  <script>
-    const CREDITS_KEY = "medad_credits_points_v1";
-    const creditsDisplay = document.getElementById("credits-display");
-    const dashCredits = document.getElementById("dash-credits");
-    const dashEmail = document.getElementById("dash-email");
-    const emailInput = document.getElementById("user-email");
-    const urlInput = document.getElementById("source-url");
-    const formatSelect = document.getElementById("content-format");
-    const form = document.getElementById("medad-form");
-    const generateBtn = document.getElementById("generate-btn");
-    const formStatus = document.getElementById("form-status");
-    const outputCard = document.getElementById("output-card");
-    const outputText = document.getElementById("output-text");
-    const modelBadge = document.getElementById("model-badge");
-    const copyBtn = document.getElementById("copy-output-btn");
-
-    function readCredits() {
-      const raw = localStorage.getItem(CREDITS_KEY);
-      if (raw === null) {
-        localStorage.setItem(CREDITS_KEY, "3");
-        return 3;
-      }
-      const num = Number(raw);
-      return Number.isFinite(num) && num >= 0 ? Math.floor(num) : 3;
-    }
-
-    function writeCredits(val) {
-      const safe = Math.max(0, Math.floor(Number(val) || 0));
-      localStorage.setItem(CREDITS_KEY, String(safe));
-      creditsDisplay.textContent = String(safe);
-      dashCredits.textContent = String(safe);
-    }
-
-    function setStatus(msg, type = "") {
-      formStatus.textContent = msg;
-      formStatus.className = type ? `status-msg ${type}` : "status-msg";
-      formStatus.hidden = false;
-    }
-
-    function clearStatus() {
-      formStatus.hidden = true;
-      formStatus.textContent = "";
-      formStatus.className = "status-msg";
-    }
-
-    writeCredits(readCredits());
-    dashEmail.textContent = emailInput.value.trim() || "shhabbdalnasr6@gmail.com";
-
-    emailInput.addEventListener("input", () => {
-      dashEmail.textContent = emailInput.value.trim() || "—";
-    });
-
-    document.querySelectorAll("nav button[data-view]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll("nav button[data-view]").forEach((b) => b.classList.remove("active"));
-        btn.classList.add("active");
-        const view = btn.getAttribute("data-view");
-        ["home", "plans", "dash"].forEach((name) => {
-          document.getElementById(`view-${name}`).hidden = name !== view;
-        });
-      });
-    });
-
-    form.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      clearStatus();
-
-      const currentCredits = readCredits();
-      if (currentCredits <= 0) {
-        setStatus("انتهى الرصيد الحالي (0 نقطة).", "err");
-        return;
-      }
-
-      const email = emailInput.value.trim();
-      const url = urlInput.value.trim();
-      const format = formatSelect.value;
-
-      generateBtn.disabled = true;
-      generateBtn.textContent = "جاري التوليد...";
-
-      try {
-        const res = await fetch("/api/smart-service", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ email, url, format, credits: currentCredits })
-        });
-
-        const data = await res.json().catch(() => ({}));
-
-        if (!res.ok || !data.content) {
-          setStatus(data.error || `تعذر إتمام التوليد (رمز الحالة ${res.status}).`, "err");
-          return;
-        }
-
-        const nextCredits = typeof data.credits === "number" ? data.credits : Math.max(0, currentCredits - 1);
-        writeCredits(nextCredits);
-
-        outputText.textContent = data.content;
-        modelBadge.textContent = data.model ? `النموذج: ${data.model}` : "";
-        outputCard.hidden = false;
-        setStatus(`تم التوليد بنجاح. الرصيد المتبقي: ${nextCredits}`, "ok");
-      } catch (err) {
-        setStatus(`خطأ في الاتصال بالخادم: ${err.message}`, "err");
-      } finally {
-        generateBtn.disabled = false;
-        generateBtn.textContent = "توليد المحتوى";
-      }
-    });
-
-    copyBtn.addEventListener("click", async () => {
-      try {
-        await navigator.clipboard.writeText(outputText.textContent || "");
-        setStatus("تم نسخ المحتوى.", "ok");
-      } catch {
-        setStatus("تعذر النسخ التلقائي.", "err");
-      }
-    });
-  </script>
-</body>
-</html>
+      <div class="dash-actions">
