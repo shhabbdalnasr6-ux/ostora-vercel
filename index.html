@@ -1,207 +1,90 @@
-<!doctype html>
-<html lang="ar" dir="rtl">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>مداد | فيديو واحد، أربعة أشكال من المحتوى</title>
-  <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@500;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <style>
-    :root {
-      --bg-deep: #070b14;
-      --bg-glow-gold: rgba(245, 158, 11, 0.22);
-      --bg-glow-teal: rgba(20, 184, 166, 0.2);
-      --card: rgba(13, 21, 38, 0.92);
-      --field: rgba(20, 32, 56, 0.95);
-      --text: #f8fafc;
-      --muted: #9fb0c7;
-      --gold: #f59e0b;
-      --gold-bright: #fbbf24;
-      --teal: #14b8a6;
-      --border: rgba(251, 191, 36, 0.24);
-    }
+const OWNER_EMAIL = "shhabbdalnasr6@gmail.com";
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: "IBM Plex Sans Arabic", system-ui, sans-serif;
-      background:
-        radial-gradient(circle at 50% -5%, var(--bg-glow-gold) 0%, transparent 45%),
-        radial-gradient(circle at 12% 18%, var(--bg-glow-teal) 0%, transparent 40%),
-        var(--bg-deep);
-      color: var(--text);
-      min-height: 100vh;
-      font-size: 16px;
-      line-height: 1.75;
-    }
+function stripHtml(html) {
+  return html
+    .replace(/<script[\s\S]*?<\/script>/gi, " ")
+    .replace(/<style[\s\S]*?<\/style>/gi, " ")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/&nbsp;/gi, " ")
+    .replace(/&amp;/gi, "&")
+    .replace(/&quot;/gi, '"')
+    .replace(/&#39;/gi, "'")
+    .replace(/\s+/g, " ")
+    .trim();
+}
 
-    .wrap { max-width: 660px; margin: 0 auto; padding: 18px 16px 64px; }
-    h1, h2, h3, .logo { font-family: "Alexandria", sans-serif; }
+function extractMeta(html) {
+  const ogTitle = html.match(/<meta[^>]+property=["']og:title["'][^>]+content=["']([^"']+)["']/i)?.[1]?.trim() || "";
+  const titleTag = html.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1]?.replace(/\s+/g, " ").trim() || "";
+  const desc =
+    html.match(/<meta[^>]+name=["']description["'][^>]+content=["']([^"']+)["']/i)?.[1]?.trim() ||
+    html.match(/<meta[^>]+property=["']og:description["'][^>]+content=["']([^"']+)["']/i)?.[1]?.trim() ||
+    "";
+  return {
+    title: ogTitle || titleTag,
+    excerpt: [desc, stripHtml(html).slice(0, 2200)].filter(Boolean).join("\n").slice(0, 2200)
+  };
+}
 
-    #screenLang { padding-top: 32px; text-align: center; }
-    .lang-title {
-      font-size: 2.2rem;
-      font-weight: 700;
-      margin-bottom: 8px;
-      background: linear-gradient(90deg, #ffffff 0%, #fde68a 55%, #5eead4 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
+async function fetchSourceFacts(targetUrl) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 2000);
+  try {
+    const isYt = /(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)/i.test(targetUrl);
+    if (isYt) {
+      const r = await fetch(`https://www.youtube.com/oembed?url=${encodeURIComponent(targetUrl)}&format=json`, {
+        signal: controller.signal
+      });
+      if (r.ok) {
+        const j = await r.json();
+        return {
+          title: j.title || "",
+          excerpt: `عنوان الفيديو: "${j.title || ""}" | القناة: "${j.author_name || ""}"`
+        };
+      }
     }
-    .lang-sub { color: var(--muted); margin-bottom: 22px; font-size: 0.98rem; }
-    .lang-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-    .lang-btn {
-      background: var(--card);
-      color: #fff;
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 20px 14px;
-      font: inherit;
-      cursor: pointer;
-      touch-action: manipulation;
-      transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
-    }
-    .lang-btn:hover, .lang-btn:active {
-      border-color: var(--gold-bright);
-      box-shadow: 0 10px 26px rgba(245, 158, 11, 0.22);
-      transform: translateY(-1px);
-    }
-    .lang-btn strong { display: block; font-size: 1.12rem; margin-bottom: 4px; }
-    .lang-btn span { color: var(--gold-bright); font-size: 0.9rem; font-weight: 600; }
+    const r = await fetch(targetUrl, {
+      signal: controller.signal,
+      headers: { "User-Agent": "Mozilla/5.0 (compatible; MedadBot/1.0)" }
+    });
+    if (!r.ok) return { title: "", excerpt: "" };
+    const html = await r.text();
+    return extractMeta(html);
+  } catch {
+    return { title: "", excerpt: "" };
+  } finally {
+    clearTimeout(timer);
+  }
+}
 
-    #screenApp { display: none; }
-
-    header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 8px;
-      padding-bottom: 14px;
-      margin-bottom: 26px;
-      border-bottom: 1px solid rgba(148, 163, 184, 0.18);
+async function callGemini(apiKey, model, prompt) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 12000);
+  try {
+    const r = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        signal: controller.signal,
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: { temperature: 0.1 }
+        })
+      }
+    );
+    const data = await r.json().catch(() => ({}));
+    if (!r.ok) {
+      return { ok: false, error: data?.error?.message || `خطأ من ${model} (${r.status})` };
     }
-    .nav { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-
-    .logo {
-      font-size: 1.45rem;
-      font-weight: 700;
-      background: linear-gradient(90deg, #fff 0%, var(--gold-bright) 60%, #5eead4 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
+    const out =
+      data?.candidates?.[0]?.content?.parts
+        ?.map((p) => p?.text || "")
+        .join("")
+        .trim() || "";
+    if (!out) {
+      return { ok: false, error: "لم يرجع النموذج نصاً." };
     }
-
-    button {
-      font: inherit;
-      cursor: pointer;
-      border: none;
-      border-radius: 11px;
-      padding: 9px 15px;
-      font-weight: 600;
-      touch-action: manipulation;
-      transition: all 0.14s ease;
-    }
-
-    .tab-btn {
-      background: rgba(255, 255, 255, 0.03);
-      color: var(--text);
-      border: 1px solid rgba(148, 163, 184, 0.22);
-      font-size: 0.92rem;
-    }
-    .tab-btn.active {
-      background: linear-gradient(135deg, var(--gold) 0%, #d97706 60%, #0d9488 140%);
-      border-color: transparent;
-      color: #070b14;
-      font-weight: 700;
-      box-shadow: 0 6px 20px rgba(245, 158, 11, 0.32);
-    }
-
-    .ghost-btn {
-      background: var(--field);
-      color: var(--text);
-      border: 1px solid rgba(148, 163, 184, 0.22);
-      font-size: 0.9rem;
-    }
-    .ghost-btn:hover { border-color: var(--gold-bright); }
-
-    .main-btn {
-      background: linear-gradient(135deg, var(--gold-bright) 0%, var(--gold) 55%, var(--teal) 145%);
-      color: #070b14;
-      font-weight: 700;
-      padding: 12px 24px;
-      box-shadow: 0 10px 26px rgba(245, 158, 11, 0.3);
-    }
-    .main-btn:hover:not(:disabled) { filter: brightness(1.06); transform: translateY(-1px); }
-    .main-btn:disabled { opacity: 0.65; cursor: not-allowed; }
-
-    h1 {
-      font-size: clamp(1.9rem, 6vw, 2.75rem);
-      line-height: 1.24;
-      margin-bottom: 10px;
-      background: linear-gradient(90deg, #ffffff 10%, #fde68a 60%, #5eead4 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-    h2 { font-size: 1.25rem; color: #fff; margin-bottom: 12px; }
-    h3 { font-size: 1.05rem; color: #fff; margin-bottom: 4px; }
-    .sub { color: var(--muted); margin-bottom: 20px; font-size: 0.98rem; }
-
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 20px 18px;
-      margin-bottom: 16px;
-      box-shadow: 0 20px 44px rgba(0, 0, 0, 0.45);
-    }
-
-    .field { margin-bottom: 16px; }
-    label { display: block; margin-bottom: 8px; font-weight: 600; font-size: 0.96rem; color: #f8fafc; }
-
-    input, select, textarea {
-      width: 100%;
-      background: var(--field);
-      color: #fff;
-      border: 1px solid rgba(148, 163, 184, 0.24);
-      border-radius: 12px;
-      padding: 12px 14px;
-      font: inherit;
-    }
-    input:focus, select:focus, textarea:focus {
-      outline: none;
-      border-color: var(--gold-bright);
-      box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.16);
-    }
-    textarea { min-height: 78px; resize: vertical; }
-
-    .hint { color: var(--muted); font-size: 0.92rem; margin-bottom: 12px; }
-    .row-end { display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap; margin-top: 8px; }
-    .row-start { display: flex; justify-content: flex-start; gap: 8px; flex-wrap: wrap; }
-
-    .plan-item {
-      background: var(--field);
-      border: 1px solid rgba(148, 163, 184, 0.2);
-      border-radius: 14px;
-      padding: 14px;
-      margin-bottom: 12px;
-    }
-    .wallet-box {
-      margin-top: 8px;
-      padding: 10px 12px;
-      border-radius: 10px;
-      background: rgba(7, 11, 20, 0.9);
-      border: 1px dashed rgba(251, 191, 36, 0.55);
-      color: #fde68a;
-      font-family: monospace;
-      word-break: break-all;
-      font-size: 0.9rem;
-    }
-
-    .alert {
-      display: none;
-      margin-top: 14px;
-      padding: 12px 14px;
-      border-radius: 12px;
-      font-size: 0.92rem;
-      background: var(--field);
-    }
-    .alert.err { display: block; background: rgba(127, 29, 29, 0.45); color: #fecaca; border: 1px solid rgba(248,113,113,0.45); }
-    .alert.ok { display: block; background: rgba(13, 148, 136, 0.25);
- 
+    return { ok: true, text: out };
+  } catch (e) {
+    const isAbort = e && e.name
