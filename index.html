@@ -8,17 +8,16 @@
   <style>
     :root {
       --bg: #090714;
-      --surface: rgba(22, 17, 45, 0.88);
-      --field: rgba(34, 26, 68, 0.92);
+      --surface: rgba(22, 17, 45, 0.92);
+      --field: rgba(34, 26, 68, 0.95);
       --text: #f7f5ff;
       --muted: #b7afd9;
       --violet: #8b5cf6;
       --cyan: #22d3ee;
-      --pink: #ec4899;
-      --border: rgba(167, 139, 250, 0.24);
+      --border: rgba(167, 139, 250, 0.26);
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
     [hidden] { display: none !important; }
 
     body {
@@ -37,7 +36,7 @@
     h1, h2, h3, .logo { font-family: "Alexandria", sans-serif; }
 
     .lang-screen {
-      min-height: 86vh;
+      min-height: 84vh;
       display: flex;
       flex-direction: column;
       justify-content: center;
@@ -82,18 +81,20 @@
       padding: 18px 14px;
       color: #fff;
       cursor: pointer;
+      touch-action: manipulation;
+      user-select: none;
       display: flex;
       flex-direction: column;
       align-items: center;
       gap: 6px;
       font: inherit;
-      transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+      transition: transform 0.1s ease, border-color 0.1s ease, background 0.1s ease;
     }
 
-    .lang-card:hover {
-      transform: translateY(-2px);
+    .lang-card:hover, .lang-card:active {
+      transform: scale(0.98);
       border-color: var(--cyan);
-      box-shadow: 0 12px 28px rgba(34, 211, 238, 0.16);
+      background: rgba(38, 29, 76, 0.98);
     }
 
     .lang-name { font-weight: 700; font-size: 1.08rem; }
@@ -123,12 +124,15 @@
     button {
       font: inherit;
       cursor: pointer;
+      touch-action: manipulation;
       border: none;
       border-radius: 12px;
       padding: 8px 14px;
       font-weight: 600;
-      transition: all 0.16s ease;
+      transition: transform 0.1s ease, filter 0.12s ease;
     }
+
+    button:active { transform: scale(0.98); }
 
     .nav-btn {
       background: rgba(255, 255, 255, 0.03);
@@ -151,11 +155,7 @@
       box-shadow: 0 10px 26px rgba(124, 58, 237, 0.35);
     }
 
-    .primary:hover:not(:disabled) {
-      filter: brightness(1.08);
-      transform: translateY(-1px);
-    }
-
+    .primary:hover:not(:disabled) { filter: brightness(1.08); }
     .primary:disabled { opacity: 0.6; cursor: not-allowed; }
 
     h1 {
@@ -167,246 +167,4 @@
       -webkit-text-fill-color: transparent;
     }
 
-    h2 { font-size: 1.25rem; margin-bottom: 10px; color: #fff; }
-    h3 { font-size: 1.06rem; margin-bottom: 4px; color: #fff; }
-    .sub { color: var(--muted); margin-bottom: 18px; font-size: 0.96rem; }
-
-    .card {
-      background: var(--surface);
-      backdrop-filter: blur(14px);
-      border: 1px solid var(--border);
-      border-radius: 22px;
-      padding: 20px 18px;
-      margin-bottom: 16px;
-      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.45);
-    }
-
-    .plan-box {
-      background: var(--field);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 15px;
-      margin-bottom: 12px;
-    }
-
-    .price { font-size: 1.2rem; font-weight: 700; color: #67e8f9; margin: 4px 0; }
-
-    .wallet-box {
-      background: rgba(13, 10, 28, 0.85);
-      border: 1px dashed rgba(34, 211, 238, 0.5);
-      border-radius: 12px;
-      padding: 11px 12px;
-      color: #e0faff;
-      font-family: monospace;
-      word-break: break-all;
-      font-size: 0.9rem;
-      margin-top: 6px;
-    }
-
-    .field { margin-bottom: 15px; }
-    label { display: block; margin-bottom: 6px; font-weight: 600; font-size: 0.95rem; }
-
-    input, select, textarea {
-      width: 100%;
-      background: var(--field);
-      color: #fff;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px 14px;
-      font: inherit;
-    }
-
-    input:focus, select:focus, textarea:focus {
-      outline: none;
-      border-color: var(--cyan);
-      box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.14);
-    }
-
-    textarea { min-height: 82px; resize: vertical; }
-    .hint { color: var(--muted); font-size: 0.9rem; margin-bottom: 14px; }
-    .actions { display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap; }
-
-    .msg {
-      margin-top: 12px;
-      padding: 11px 13px;
-      border-radius: 12px;
-      font-size: 0.9rem;
-      background: var(--field);
-      border: 1px solid var(--border);
-    }
-
-    .msg.err { background: rgba(127, 29, 29, 0.45); border-color: rgba(248, 113, 113, 0.5); color: #fecaca; }
-    .msg.ok { background: rgba(6, 78, 59, 0.45); border-color: rgba(52, 211, 153, 0.5); color: #a7f3d0; }
-
-    .out {
-      white-space: pre-wrap;
-      background: var(--field);
-      border: 1px solid var(--border);
-      padding: 15px;
-      border-radius: 14px;
-      margin-top: 10px;
-      line-height: 1.85;
-    }
-  </style>
-</head>
-<body>
-  <div class="wrap">
-    <section id="lang-screen" class="lang-screen">
-      <div class="badge">✦ مداد • Medad AI Studio</div>
-      <h1 class="lang-title">اختر لغتك</h1>
-      <p class="lang-sub">Choose your language • Choisissez votre langue • Elige tu idioma</p>
-
-      <div class="lang-grid">
-        <button type="button" class="lang-card" data-lang="ar">
-          <span class="lang-name">العربية</span>
-          <span class="lang-hello">أهلاً بك</span>
-        </button>
-        <button type="button" class="lang-card" data-lang="en">
-          <span class="lang-name">English</span>
-          <span class="lang-hello">Welcome</span>
-        </button>
-        <button type="button" class="lang-card" data-lang="fr">
-          <span class="lang-name">Français</span>
-          <span class="lang-hello">Bienvenue</span>
-        </button>
-        <button type="button" class="lang-card" data-lang="es">
-          <span class="lang-name">Español</span>
-          <span class="lang-hello">Bienvenido</span>
-        </button>
-      </div>
-    </section>
-
-    <div id="app-shell" hidden>
-      <header>
-        <div class="nav">
-          <button type="button" class="nav-btn active" data-tab="home">الرئيسية</button>
-          <button type="button" class="nav-btn" data-tab="plans">الباقات والدفع</button>
-          <button type="button" class="nav-btn" data-tab="dash">لوحة التحكم</button>
-        </div>
-        <div class="nav">
-          <button type="button" class="nav-btn" id="change-lang-btn">اللغة</button>
-          <span class="logo">مداد</span>
-        </div>
-      </header>
-
-      <main id="tab-home">
-        <h1>فيديو واحد، أربعة أشكال من المحتوى</h1>
-        <p class="sub">معلومات حقيقية من الرابط فقط بدون أي تأليف أو كلام عشوائي.</p>
-
-        <form id="form" class="card">
-          <div class="field">
-            <label for="email">البريد الإلكتروني</label>
-            <input id="email" type="email" placeholder="you@example.com" required>
-          </div>
-          <div class="field">
-            <label for="url">رابط الفيديو أو المقال</label>
-            <input id="url" type="url" placeholder="https://..." required>
-          </div>
-          <div class="field">
-            <label for="notes">نص أو معلومات حقيقية من المصدر (اختياري)</label>
-            <textarea id="notes" placeholder="الصق نص المقال أو ملخص الفيديو الحقيقي هنا إن لم يظهر بالكامل من الرابط..."></textarea>
-          </div>
-          <div class="field">
-            <label for="format">الصيغة</label>
-            <select id="format">
-              <option value="مقال">مقال</option>
-              <option value="ملخص نقاط">ملخص نقاط</option>
-              <option value="منشور سوشيال ميديا">منشور سوشيال ميديا</option>
-              <option value="سكربت فيديو">سكربت فيديو</option>
-            </select>
-          </div>
-          <p id="hint" class="hint">الرصيد: 3 | الخطة: Free</p>
-          <div class="actions">
-            <button type="submit" id="btn" class="primary">توليد المحتوى</button>
-          </div>
-          <div id="msg" class="msg" hidden></div>
-        </form>
-
-        <div id="resCard" class="card" hidden>
-          <h2>المحتوى المولّد</h2>
-          <div id="out" class="out"></div>
-          <button type="button" id="copyBtn" class="nav-btn" style="margin-top:10px;">نسخ النص</button>
-        </div>
-      </main>
-
-      <section id="tab-plans" class="card" hidden>
-        <h2>الباقات والدفع عبر Binance</h2>
-        <p class="sub">الدفع المباشر يتم عبر Binance (عنوان المحفظة / Binance Pay ID):</p>
-
-        <div class="field">
-          <label for="binanceAddressInput">عنوان محفظة Binance أو Pay ID للاستقبال</label>
-          <input id="binanceAddressInput" type="text" placeholder="أدخل عنوان محفظة Binance (USDT) أو Pay ID هنا">
-          <div class="actions" style="justify-content:flex-start;margin-top:8px;">
-            <button type="button" id="saveBinanceBtn" class="nav-btn">حفظ عنوان Binance</button>
-            <button type="button" id="copyBinanceBtn" class="nav-btn">نسخ العنوان</button>
-          </div>
-          <div id="binanceDisplay" class="wallet-box">لم يتم إدخال عنوان Binance بعد — اضغط حفظ عنوان Binance بعد إدخاله.</div>
-        </div>
-
-        <div class="plan-box">
-          <h3>الباقة المجانية (Free)</h3>
-          <div class="price">0$</div>
-          <p class="hint" style="margin-bottom:0;">3 محاولات مجانية، وتجربة مجانية دائمة حصرية لبريد shhabbdalnasr6@gmail.com.</p>
-        </div>
-
-        <div class="plan-box">
-          <h3>باقة صناع المحتوى</h3>
-          <div class="price">9$ / شهرياً عبر Binance</div>
-          <button type="button" class="primary pay-btn" data-plan="باقة صناع المحتوى (9$)">اختيار الدفع عبر Binance</button>
-        </div>
-
-        <div class="plan-box">
-          <h3>الباقة المفتوحة</h3>
-          <div class="price">19$ / شهرياً عبر Binance</div>
-          <button type="button" class="primary pay-btn" data-plan="الباقة المفتوحة (19$)">اختيار الدفع عبر Binance</button>
-        </div>
-
-        <div id="payMsg" class="msg" hidden></div>
-      </section>
-
-      <section id="tab-dash" class="card" hidden>
-        <h2>لوحة التحكم</h2>
-        <p id="dashInfo" class="hint">الرصيد: 3 | الخطة: Free</p>
-        <p class="sub" style="margin-bottom:0;">
-          التجربة المجانية الدائمة مفعّلة تلقائياً وحصرياً لبريد <strong>shhabbdalnasr6@gmail.com</strong> فقط.
-        </p>
-      </section>
-    </div>
-  </div>
-
-  <script>
-    const OWNER_EMAIL = "shhabbdalnasr6@gmail.com";
-    const K_CRED_PREFIX = "medad_cred_v4_";
-    const K_LANG = "medad_lang_choice";
-    const K_BINANCE = "medad_binance_wallet";
-
-    const langScreen = document.getElementById("lang-screen");
-    const appShell = document.getElementById("app-shell");
-    const changeLangBtn = document.getElementById("change-lang-btn");
-
-    const emailEl = document.getElementById("email");
-    const urlEl = document.getElementById("url");
-    const notesEl = document.getElementById("notes");
-    const fmtEl = document.getElementById("format");
-    const hintEl = document.getElementById("hint");
-    const dashInfoEl = document.getElementById("dashInfo");
-
-    const binanceInput = document.getElementById("binanceAddressInput");
-    const saveBinanceBtn = document.getElementById("saveBinanceBtn");
-    const copyBinanceBtn = document.getElementById("copyBinanceBtn");
-    const binanceDisplay = document.getElementById("binanceDisplay");
-    const payMsgEl = document.getElementById("payMsg");
-
-    const formEl = document.getElementById("form");
-    const btnEl = document.getElementById("btn");
-    const msgEl = document.getElementById("msg");
-    const resCardEl = document.getElementById("resCard");
-    const outEl = document.getElementById("out");
-    const copyBtn = document.getElementById("copyBtn");
-
-    function isOwnerEmail(email) {
-      return String(email || "").trim().toLowerCase() === OWNER_EMAIL.toLowerCase();
-    }
-
-    function getUserKey(email) {
-      const clean = String(email || "guest").trim().toLowerCase() || "guest";
+    h2 { font-size: 1.25rem;
