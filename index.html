@@ -7,14 +7,14 @@
   <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@500;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #0f0c1d;
-      --bg-grad: #1c1536;
-      --card: #19142c;
-      --input-bg: #221c3b;
+      --bg: #0e0b1a;
+      --bg-glow: #221744;
+      --card: #18132b;
+      --field: #241d3f;
       --text: #f5f3ff;
-      --muted: #b5aed1;
+      --muted: #b4add0;
       --accent: #7c5cff;
-      --accent-hover: #6b48f5;
+      --accent-hover: #6947f5;
       --border: rgba(255, 255, 255, 0.12);
     }
 
@@ -30,13 +30,13 @@
 
     body {
       font: 16px/1.7 "IBM Plex Sans Arabic", sans-serif;
-      background: radial-gradient(circle at 50% 0%, var(--bg-grad) 0%, var(--bg) 65%);
+      background: radial-gradient(circle at 50% 0%, var(--bg-glow) 0%, var(--bg) 62%);
       color: var(--text);
       min-height: 100vh;
     }
 
     .wrap {
-      max-width: 680px;
+      max-width: 640px;
       margin: 0 auto;
       padding: 18px 16px 56px;
     }
@@ -46,24 +46,30 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      margin-bottom: 28px;
-      padding-bottom: 12px;
+      margin-bottom: 30px;
+      padding-bottom: 14px;
       border-bottom: 1px solid var(--border);
     }
 
-    .brand-group {
+    .nav-group {
       display: flex;
       align-items: center;
       gap: 8px;
       flex-wrap: wrap;
     }
 
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
     .logo {
       font-family: "Alexandria", sans-serif;
-      font-size: 1.4rem;
+      font-size: 1.45rem;
       font-weight: 700;
-      color: #fff;
-      margin-inline-start: 6px;
+      color: #ffffff;
     }
 
     .nav-btn {
@@ -81,7 +87,7 @@
     .nav-btn.active {
       background: var(--accent);
       border-color: var(--accent);
-      color: #fff;
+      color: #ffffff;
     }
 
     .globe-btn {
@@ -96,34 +102,33 @@
       justify-content: center;
       font-size: 1rem;
       cursor: pointer;
-      flex-shrink: 0;
     }
 
     .hero {
-      margin-bottom: 22px;
+      margin-bottom: 24px;
     }
 
     h1 {
       font-family: "Alexandria", sans-serif;
-      font-size: clamp(1.85rem, 6vw, 2.75rem);
-      line-height: 1.25;
+      font-size: clamp(1.9rem, 6vw, 2.85rem);
+      line-height: 1.24;
       font-weight: 700;
       margin-bottom: 12px;
-      color: #fff;
+      color: #ffffff;
     }
 
-    .hero-sub {
+    .subtitle {
       color: var(--muted);
-      font-size: 1rem;
+      font-size: 1.02rem;
       line-height: 1.7;
     }
 
-    .form-card {
+    .card {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 20px;
+      border-radius: 22px;
       padding: 22px 18px;
-      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.35);
     }
 
     .field {
@@ -134,14 +139,14 @@
       display: block;
       margin-bottom: 8px;
       font-weight: 600;
-      font-size: 0.96rem;
+      font-size: 0.98rem;
       color: var(--text);
     }
 
     input,
     select {
       width: 100%;
-      background: var(--input-bg);
+      background: var(--field);
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 12px;
@@ -151,7 +156,7 @@
     }
 
     input::placeholder {
-      color: #8f88ad;
+      color: #8f87b0;
     }
 
     input:focus,
@@ -160,22 +165,21 @@
       border-color: var(--accent);
     }
 
-    .hint-line {
+    .account-note {
       margin-top: -8px;
       margin-bottom: 18px;
       color: var(--muted);
-      font-size: 0.88rem;
+      font-size: 0.9rem;
     }
 
-    .submit-row {
+    .submit-wrap {
       display: flex;
       justify-content: flex-end;
-      margin-top: 6px;
     }
 
-    .submit-btn {
+    .primary-btn {
       background: var(--accent);
-      color: #fff;
+      color: #ffffff;
       border: none;
       border-radius: 12px;
       padding: 12px 24px;
@@ -185,31 +189,31 @@
       cursor: pointer;
     }
 
-    .submit-btn:hover:not(:disabled) {
+    .primary-btn:hover:not(:disabled) {
       background: var(--accent-hover);
     }
 
-    .submit-btn:disabled {
+    .primary-btn:disabled {
       opacity: 0.65;
       cursor: not-allowed;
     }
 
-    .msg-box {
+    .msg {
       margin-top: 14px;
       padding: 12px 14px;
       border-radius: 12px;
       font-size: 0.92rem;
       border: 1px solid var(--border);
-      background: var(--input-bg);
+      background: var(--field);
     }
 
-    .msg-box.err {
+    .msg.err {
       border-color: rgba(248, 113, 113, 0.5);
       color: #fca5a5;
       background: rgba(127, 29, 29, 0.35);
     }
 
-    .msg-box.ok {
+    .msg.ok {
       border-color: rgba(52, 211, 153, 0.5);
       color: #6ee7b7;
       background: rgba(6, 78, 59, 0.35);
@@ -219,140 +223,14 @@
       margin-top: 18px;
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 20px;
+      border-radius: 22px;
       padding: 20px 18px;
     }
 
-    .result-head {
+    .result-top {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
       flex-wrap: wrap;
-      margin-bottom: 12px;
-    }
-
-    .result-head h2 {
-      font-family: "Alexandria", sans-serif;
-      font-size: 1.15rem;
-    }
-
-    .result-body {
-      white-space: pre-wrap;
-      background: var(--input-bg);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 16px;
-      line-height: 1.9;
-      font-size: 0.97rem;
-    }
-
-    .copy-btn {
-      margin-top: 12px;
-      background: transparent;
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 8px 16px;
-      font: inherit;
-      font-size: 0.9rem;
-      cursor: pointer;
-    }
-
-    .panel-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 20px 18px;
-    }
-
-    .panel-card h2 {
-      font-family: "Alexandria", sans-serif;
-      font-size: 1.2rem;
-      margin-bottom: 10px;
-    }
-
-    .dash-actions {
-      margin-top: 16px;
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-      align-items: center;
-    }
-
-    .muted {
-      color: var(--muted);
-      font-size: 0.93rem;
-    }
-  </style>
-</head>
-<body>
-  <div class="wrap">
-    <header class="topbar">
-      <div class="brand-group">
-        <button type="button" class="nav-btn active" data-tab="home">الرئيسية</button>
-        <button type="button" class="nav-btn" data-tab="plans">الباقات والدفع</button>
-        <button type="button" class="nav-btn" data-tab="dashboard">لوحة التحكم</button>
-      </div>
-      <div style="display:flex;align-items:center;gap:8px;">
-        <button type="button" class="globe-btn" id="reset-btn" title="إعادة ضبط النقاط إلى 3">🌐</button>
-        <span class="logo">مداد</span>
-      </div>
-    </header>
-
-    <main id="tab-home">
-      <section class="hero">
-        <h1>فيديو واحد، أربعة أشكال من المحتوى</h1>
-        <p class="hero-sub">الصق رابط يوتيوب أو مقال واختر الصيغة التي تريد نشرها.</p>
-      </section>
-
-      <form id="content-form" class="form-card">
-        <div class="field">
-          <label for="email">البريد الإلكتروني</label>
-          <input id="email" type="email" placeholder="you@example.com" required>
-        </div>
-
-        <div class="field">
-          <label for="url">رابط الفيديو أو المقال</label>
-          <input id="url" type="url" placeholder="https://..." required>
-        </div>
-
-        <div class="field">
-          <label for="format">الصيغة</label>
-          <select id="format">
-            <option value="مقال">مقال</option>
-            <option value="ملخص نقاط">ملخص نقاط</option>
-            <option value="منشور سوشيال ميديا">منشور سوشيال ميديا</option>
-            <option value="سكربت فيديو">سكربت فيديو</option>
-          </select>
-        </div>
-
-        <p id="account-hint" class="hint-line">أدخل بريدك لعرض رصيدك وخطتك.</p>
-
-        <div class="submit-row">
-          <button type="submit" id="submit-btn" class="submit-btn">توليد المحتوى</button>
-        </div>
-
-        <div id="status-box" class="msg-box" hidden></div>
-      </form>
-
-      <section id="result-section" class="result-card" hidden>
-        <div class="result-head">
-          <h2>المحتوى المولّد</h2>
-          <span id="meta-info" class="muted"></span>
-        </div>
-        <div id="result-text" class="result-body"></div>
-        <button type="button" id="copy-btn" class="copy-btn">نسخ النص</button>
-      </section>
-    </main>
-
-    <section id="tab-plans" class="panel-card" hidden>
-      <h2>الباقات والدفع</h2>
-      <p class="muted">يبدأ الحساب بـ 3 محاولات مجانية، ويتم خصم محاولة واحدة تلقائياً عند نجاح التوليد.</p>
-    </section>
-
-    <section id="tab-dashboard" class="panel-card" hidden>
-      <h2>لوحة التحكم</h2>
-      <p id="dash-summary" class="muted">أدخل بريدك لعرض رصيدك وخطتك.</p>
-
-      <div class="dash-actions">
+      margin-
