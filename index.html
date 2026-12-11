@@ -6,112 +6,174 @@
   <title>مداد</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    [hidden] { display: none !important; }
     body {
       font-family: system-ui, -apple-system, sans-serif;
       background: linear-gradient(180deg, #1b1238 0%, #0b0817 100%);
       color: #f5f3ff;
       min-height: 100vh;
-      line-height: 1.7;
+      line-height: 1.75;
     }
-    .wrap { max-width: 660px; margin: 0 auto; padding: 18px 16px 60px; }
-    .lang-box { padding-top: 32px; text-align: center; }
-    .lang-title { font-size: 2rem; font-weight: 700; color: #fff; margin-bottom: 8px; }
-    .lang-sub { color: #b8b0d8; margin-bottom: 20px; font-size: 0.95rem; }
-    .lang-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .wrap { max-width: 680px; margin: 0 auto; padding: 20px 16px 64px; }
+
+    #screenLang { padding-top: 38px; text-align: center; }
+    .lang-title { font-size: 2.15rem; font-weight: 700; color: #fff; margin-bottom: 10px; }
+    .lang-sub { color: #b8b0d8; margin-bottom: 24px; font-size: 1rem; }
+    .lang-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
     .lang-btn {
-      background: #1a1430; color: #fff; border: 1px solid #4c3b82;
-      border-radius: 16px; padding: 18px 12px; font: inherit; cursor: pointer;
+      background: #1a1430;
+      color: #fff;
+      border: 1px solid #4c3b82;
+      border-radius: 16px;
+      padding: 20px 14px;
+      font: inherit;
+      cursor: pointer;
       touch-action: manipulation;
     }
     .lang-btn:active { background: #2c2052; border-color: #38bdf8; }
-    .lang-btn strong { display: block; font-size: 1.05rem; margin-bottom: 4px; }
-    .lang-btn span { color: #38bdf8; font-size: 0.88rem; }
+    .lang-btn strong { display: block; font-size: 1.12rem; margin-bottom: 4px; }
+    .lang-btn span { color: #38bdf8; font-size: 0.92rem; }
+
+    #screenApp { display: none; }
 
     header {
-      display: flex; justify-content: space-between; align-items: center;
-      flex-wrap: wrap; gap: 8px; padding-bottom: 12px; margin-bottom: 22px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding-bottom: 14px;
+      margin-bottom: 24px;
       border-bottom: 1px solid rgba(255,255,255,0.14);
     }
     .nav { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-    .brand { font-size: 1.35rem; font-weight: 700; color: #38bdf8; }
-    button { font: inherit; cursor: pointer; border: none; border-radius: 11px; padding: 8px 14px; font-weight: 600; touch-action: manipulation; }
-    .tab-btn { background: transparent; color: #f5f3ff; border: 1px solid rgba(255,255,255,0.16); font-size: 0.9rem; }
+    .brand { font-size: 1.4rem; font-weight: 700; color: #38bdf8; }
+
+    button {
+      font: inherit;
+      cursor: pointer;
+      border: none;
+      border-radius: 11px;
+      padding: 9px 15px;
+      font-weight: 600;
+      touch-action: manipulation;
+    }
+    .tab-btn {
+      background: transparent;
+      color: #f5f3ff;
+      border: 1px solid rgba(255,255,255,0.16);
+      font-size: 0.92rem;
+    }
     .tab-btn.active { background: #7c3aed; border-color: #7c3aed; color: #fff; }
-    .main-btn { background: linear-gradient(90deg, #7c3aed, #0284c7); color: #fff; padding: 11px 22px; }
+    .main-btn {
+      background: linear-gradient(90deg, #7c3aed, #0284c7);
+      color: #fff;
+      padding: 12px 24px;
+    }
     .main-btn:disabled { opacity: 0.6; cursor: not-allowed; }
 
-    h1 { font-size: 1.85rem; line-height: 1.25; color: #fff; margin-bottom: 10px; }
-    h2 { font-size: 1.2rem; color: #fff; margin-bottom: 10px; }
-    h3 { font-size: 1.05rem; color: #fff; margin-bottom: 4px; }
-    .sub { color: #b8b0d8; margin-bottom: 18px; font-size: 0.95rem; }
+    h1 { font-size: 2rem; line-height: 1.25; color: #fff; margin-bottom: 10px; }
+    h2 { font-size: 1.25rem; color: #fff; margin-bottom: 10px; }
+    h3 { font-size: 1.08rem; color: #fff; margin-bottom: 4px; }
+    .sub { color: #b8b0d8; margin-bottom: 18px; font-size: 0.98rem; }
 
     .card {
-      background: #17122b; border: 1px solid rgba(255,255,255,0.14);
-      border-radius: 18px; padding: 18px; margin-bottom: 16px;
+      background: #17122b;
+      border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 18px;
+      padding: 20px;
+      margin-bottom: 16px;
     }
-    .field { margin-bottom: 14px; }
-    label { display: block; margin-bottom: 6px; font-weight: 600; font-size: 0.95rem; }
+    .field { margin-bottom: 15px; }
+    label { display: block; margin-bottom: 6px; font-weight: 600; font-size: 0.96rem; }
     input, select, textarea {
-      width: 100%; background: #231c40; color: #fff;
-      border: 1px solid rgba(255,255,255,0.16); border-radius: 11px;
-      padding: 11px 12px; font: inherit;
+      width: 100%;
+      background: #231c40;
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.16);
+      border-radius: 11px;
+      padding: 12px 13px;
+      font: inherit;
     }
-    textarea { min-height: 78px; resize: vertical; }
-    .hint { color: #b8b0d8; font-size: 0.9rem; margin-bottom: 14px; }
+    textarea { min-height: 82px; resize: vertical; }
+    .hint { color: #b8b0d8; font-size: 0.92rem; margin-bottom: 14px; }
     .row-end { display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap; }
 
-    .plan { background: #231c40; border: 1px solid rgba(255,255,255,0.14); border-radius: 14px; padding: 14px; margin-bottom: 12px; }
+    .plan {
+      background: #231c40;
+      border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 14px;
+      padding: 15px;
+      margin-bottom: 12px;
+    }
     .price { color: #38bdf8; font-weight: 700; font-size: 1.15rem; margin: 4px 0 8px; }
     .wallet-view {
-      margin-top: 8px; padding: 10px 12px; border-radius: 10px;
-      background: #0e0a1d; border: 1px dashed #38bdf8; color: #bae6fd;
-      font-family: monospace; word-break: break-all; font-size: 0.88rem;
+      margin-top: 8px;
+      padding: 11px 12px;
+      border-radius: 10px;
+      background: #0e0a1d;
+      border: 1px dashed #38bdf8;
+      color: #bae6fd;
+      font-family: monospace;
+      word-break: break-all;
+      font-size: 0.9rem;
     }
 
-    .alert { margin-top: 12px; padding: 10px 12px; border-radius: 10px; font-size: 0.9rem; background: #231c40; }
-    .alert.err { background: #4c1420; color: #fecdd3; }
-    .alert.ok { background: #123b2c; color: #a7f3d0; }
-    .out-box { white-space: pre-wrap; background: #231c40; border-radius: 12px; padding: 14px; margin-top: 10px; }
+    .alert {
+      display: none;
+      margin-top: 12px;
+      padding: 11px 13px;
+      border-radius: 10px;
+      font-size: 0.92rem;
+      background: #231c40;
+    }
+    .alert.err { display: block; background: #4c1420; color: #fecdd3; }
+    .alert.ok { display: block; background: #123b2c; color: #a7f3d0; }
+    .out-box {
+      white-space: pre-wrap;
+      background: #231c40;
+      border-radius: 12px;
+      padding: 14px;
+      margin-top: 10px;
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active-panel { display: block; }
+    #resBox { display: none; }
   </style>
 </head>
 <body>
   <div class="wrap">
-    <section id="screenLang" class="lang-box">
+    <section id="screenLang">
       <div class="lang-title">اختر لغتك</div>
       <div class="lang-sub">Choose your language • Choisissez • Elige</div>
       <div class="lang-grid">
-        <button type="button" class="lang-btn" onclick="pickLang('ar')"><strong>العربية</strong><span>أهلاً بك</span></button>
-        <button type="button" class="lang-btn" onclick="pickLang('en')"><strong>English</strong><span>Welcome</span></button>
-        <button type="button" class="lang-btn" onclick="pickLang('fr')"><strong>Français</strong><span>Bienvenue</span></button>
-        <button type="button" class="lang-btn" onclick="pickLang('es')"><strong>Español</strong><span>Bienvenido</span></button>
-      </div>
-      <div style="margin-top:16px;">
-        <button type="button" class="main-btn" onclick="pickLang('ar')">دخول مباشر</button>
+        <button type="button" class="lang-btn" data-lang="ar"><strong>العربية</strong><span>أهلاً بك</span></button>
+        <button type="button" class="lang-btn" data-lang="en"><strong>English</strong><span>Welcome</span></button>
+        <button type="button" class="lang-btn" data-lang="fr"><strong>Français</strong><span>Bienvenue</span></button>
+        <button type="button" class="lang-btn" data-lang="es"><strong>Español</strong><span>Bienvenido</span></button>
       </div>
     </section>
 
-    <div id="screenApp" hidden>
+    <div id="screenApp">
       <header>
         <div class="nav">
-          <button type="button" class="tab-btn active" data-t="home" onclick="openTab('home')">الرئيسية</button>
-          <button type="button" class="tab-btn" data-t="plans" onclick="openTab('plans')">الباقات والدفع</button>
-          <button type="button" class="tab-btn" data-t="dash" onclick="openTab('dash')">لوحة التحكم</button>
+          <button type="button" class="tab-btn active" data-t="home">الرئيسية</button>
+          <button type="button" class="tab-btn" data-t="plans">الباقات والدفع</button>
+          <button type="button" class="tab-btn" data-t="dash">لوحة التحكم</button>
         </div>
         <div class="nav">
-          <button type="button" class="tab-btn" onclick="showLang()">اللغة</button>
+          <button type="button" class="tab-btn" id="btnLangBack">اللغة</button>
           <span class="brand">مداد</span>
         </div>
       </header>
 
-      <main id="t-home">
+      <main id="t-home" class="tab-panel active-panel">
         <h1>فيديو واحد، أربعة أشكال من المحتوى</h1>
         <p class="sub">معلومات حقيقية من الرابط فقط بدون كلام من رأس النموذج.</p>
 
-        <form id="genForm" class="card" onsubmit="handleGen(event)">
+        <form id="genForm" class="card">
           <div class="field">
             <label for="fEmail">البريد الإلكتروني</label>
-            <input id="fEmail" type="email" placeholder="you@example.com" oninput="refreshState()" required>
+            <input id="fEmail" type="email" placeholder="you@example.com" required>
           </div>
           <div class="field">
             <label for="fUrl">رابط الفيديو أو المقال</label>
@@ -134,24 +196,24 @@
           <div class="row-end">
             <button type="submit" id="genBtn" class="main-btn">توليد المحتوى</button>
           </div>
-          <div id="genAlert" class="alert" hidden></div>
+          <div id="genAlert" class="alert"></div>
         </form>
 
-        <div id="resBox" class="card" hidden>
+        <div id="resBox" class="card">
           <h2>النتيجة</h2>
           <div id="resText" class="out-box"></div>
-          <button type="button" class="tab-btn" style="margin-top:10px;" onclick="copyRes()">نسخ النص</button>
+          <button type="button" class="tab-btn" style="margin-top:10px;" id="copyResBtn">نسخ النص</button>
         </div>
       </main>
 
-      <section id="t-plans" class="card" hidden>
+      <section id="t-plans" class="card tab-panel">
         <h2>الباقات والدفع عبر Binance</h2>
         <div class="field">
           <label for="bInput">عنوان محفظة Binance أو Pay ID</label>
           <input id="bInput" type="text" placeholder="أدخل عنوان محفظة Binance أو Pay ID">
           <div class="row-end" style="justify-content:flex-start;margin-top:8px;">
-            <button type="button" class="tab-btn" onclick="saveBinance()">حفظ العنوان</button>
-            <button type="button" class="tab-btn" onclick="copyBinance()">نسخ العنوان</button>
+            <button type="button" class="tab-btn" id="saveBinanceBtn">حفظ العنوان</button>
+            <button type="button" class="tab-btn" id="copyBinanceBtn">نسخ العنوان</button>
           </div>
           <div id="bView" class="wallet-view">لم يتم حفظ عنوان Binance بعد.</div>
         </div>
@@ -165,18 +227,18 @@
         <div class="plan">
           <h3>باقة صناع المحتوى</h3>
           <div class="price">9$ / شهرياً عبر Binance</div>
-          <button type="button" class="main-btn" onclick="selectPay('باقة صناع المحتوى (9$)')">دفع عبر Binance</button>
+          <button type="button" class="main-btn pay-action" data-plan="باقة صناع المحتوى (9$)">دفع عبر Binance</button>
         </div>
 
         <div class="plan">
           <h3>الباقة المفتوحة</h3>
           <div class="price">19$ / شهرياً عبر Binance</div>
-          <button type="button" class="main-btn" onclick="selectPay('الباقة المفتوحة (19$)')">دفع عبر Binance</button>
+          <button type="button" class="main-btn pay-action" data-plan="الباقة المفتوحة (19$)">دفع عبر Binance</button>
         </div>
-        <div id="payAlert" class="alert" hidden></div>
+        <div id="payAlert" class="alert"></div>
       </section>
 
-      <section id="t-dash" class="card" hidden>
+      <section id="t-dash" class="card tab-panel">
         <h2>لوحة التحكم</h2>
         <p id="dInfo" class="hint">الرصيد: 3 | الخطة: Free</p>
         <p class="sub" style="margin-bottom:0;">التجربة المجانية الدائمة مفعّلة تلقائياً لبريد <strong>shhabbdalnasr6@gmail.com</strong> فقط.</p>
@@ -186,38 +248,70 @@
 
   <script>
     const OWNER = "shhabbdalnasr6@gmail.com";
-    let currentLang = localStorage.getItem("medad_l2") || "";
+    const screenLang = document.getElementById("screenLang");
+    const screenApp = document.getElementById("screenApp");
+    let currentLang = "ar";
 
-    function showLang() {
-      document.getElementById("screenApp").hidden = true;
-      document.getElementById("screenLang").hidden = false;
+    function enterWithLang(lang) {
+      currentLang = lang || "ar";
+      try { localStorage.setItem("medad_lang_v5", currentLang); } catch {}
+      document.documentElement.lang = currentLang;
+      document.documentElement.dir = currentLang === "ar" ? "rtl" : "ltr";
+      screenLang.style.display = "none";
+      screenApp.style.display = "block";
       window.scrollTo(0, 0);
     }
 
-    function pickLang(l) {
-      currentLang = l;
-      try { localStorage.setItem("medad_l2", l); } catch {}
-      document.documentElement.lang = l;
-      document.documentElement.dir = l === "ar" ? "rtl" : "ltr";
-      document.getElementById("screenLang").hidden = true;
-      document.getElementById("screenApp").hidden = false;
+    function backToLang() {
+      screenApp.style.display = "none";
+      screenLang.style.display = "block";
       window.scrollTo(0, 0);
     }
 
-    if (currentLang) {
-      pickLang(currentLang);
-    }
+    document.querySelectorAll(".lang-btn").forEach((btn) => {
+      btn.addEventListener("click", () => enterWithLang(btn.getAttribute("data-lang")));
+    });
+
+    document.getElementById("btnLangBack").addEventListener("click", backToLang);
 
     function openTab(name) {
       document.querySelectorAll(".tab-btn[data-t]").forEach((b) => {
         b.classList.toggle("active", b.getAttribute("data-t") === name);
       });
-      document.getElementById("t-home").hidden = name !== "home";
-      document.getElementById("t-plans").hidden = name !== "plans";
-      document.getElementById("t-dash").hidden = name !== "dash";
+      document.querySelectorAll(".tab-panel").forEach((panel) => {
+        panel.classList.toggle("active-panel", panel.id === "t-" + name);
+      });
     }
+
+    document.querySelectorAll(".tab-btn[data-t]").forEach((b) => {
+      b.addEventListener("click", () => openTab(b.getAttribute("data-t")));
+    });
 
     function isOwner(email) {
       return String(email || "").trim().toLowerCase() === OWNER.toLowerCase();
     }
 
+    function credKey(email) {
+      return "medad_c5_" + encodeURIComponent(String(email || "guest").trim().toLowerCase() || "guest");
+    }
+
+    function getCreds(email) {
+      if (isOwner(email)) return 999999;
+      const k = credKey(email);
+      const raw = localStorage.getItem(k);
+      if (raw === null) {
+        localStorage.setItem(k, "3");
+        return 3;
+      }
+      const n = Number(raw);
+      return Number.isFinite(n) && n >= 0 ? Math.floor(n) : 3;
+    }
+
+    function setCreds(email, val) {
+      if (isOwner(email)) return;
+      localStorage.setItem(credKey(email), String(Math.max(0, Math.floor(Number(val) || 0))));
+      refreshState();
+    }
+
+    function refreshState() {
+      const em = document.getElementBy
