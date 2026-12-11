@@ -15,14 +15,16 @@
       line-height: 1.7;
     }
     .wrap { max-width: 660px; margin: 0 auto; padding: 18px 16px 60px; }
-    .lang-box { padding-top: 40px; text-align: center; }
+    .lang-box { padding-top: 32px; text-align: center; }
     .lang-title { font-size: 2rem; font-weight: 700; color: #fff; margin-bottom: 8px; }
-    .lang-sub { color: #b8b0d8; margin-bottom: 22px; font-size: 0.95rem; }
+    .lang-sub { color: #b8b0d8; margin-bottom: 20px; font-size: 0.95rem; }
     .lang-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
     .lang-btn {
       background: #1a1430; color: #fff; border: 1px solid #4c3b82;
       border-radius: 16px; padding: 18px 12px; font: inherit; cursor: pointer;
+      touch-action: manipulation;
     }
+    .lang-btn:active { background: #2c2052; border-color: #38bdf8; }
     .lang-btn strong { display: block; font-size: 1.05rem; margin-bottom: 4px; }
     .lang-btn span { color: #38bdf8; font-size: 0.88rem; }
 
@@ -33,7 +35,7 @@
     }
     .nav { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
     .brand { font-size: 1.35rem; font-weight: 700; color: #38bdf8; }
-    button { font: inherit; cursor: pointer; border: none; border-radius: 11px; padding: 8px 14px; font-weight: 600; }
+    button { font: inherit; cursor: pointer; border: none; border-radius: 11px; padding: 8px 14px; font-weight: 600; touch-action: manipulation; }
     .tab-btn { background: transparent; color: #f5f3ff; border: 1px solid rgba(255,255,255,0.16); font-size: 0.9rem; }
     .tab-btn.active { background: #7c3aed; border-color: #7c3aed; color: #fff; }
     .main-btn { background: linear-gradient(90deg, #7c3aed, #0284c7); color: #fff; padding: 11px 22px; }
@@ -83,6 +85,9 @@
         <button type="button" class="lang-btn" onclick="pickLang('en')"><strong>English</strong><span>Welcome</span></button>
         <button type="button" class="lang-btn" onclick="pickLang('fr')"><strong>Français</strong><span>Bienvenue</span></button>
         <button type="button" class="lang-btn" onclick="pickLang('es')"><strong>Español</strong><span>Bienvenido</span></button>
+      </div>
+      <div style="margin-top:16px;">
+        <button type="button" class="main-btn" onclick="pickLang('ar')">دخول مباشر</button>
       </div>
     </section>
 
@@ -181,20 +186,22 @@
 
   <script>
     const OWNER = "shhabbdalnasr6@gmail.com";
-    let currentLang = localStorage.getItem("medad_l1") || "";
+    let currentLang = localStorage.getItem("medad_l2") || "";
 
     function showLang() {
       document.getElementById("screenApp").hidden = true;
       document.getElementById("screenLang").hidden = false;
+      window.scrollTo(0, 0);
     }
 
     function pickLang(l) {
       currentLang = l;
-      localStorage.setItem("medad_l1", l);
+      try { localStorage.setItem("medad_l2", l); } catch {}
       document.documentElement.lang = l;
       document.documentElement.dir = l === "ar" ? "rtl" : "ltr";
       document.getElementById("screenLang").hidden = true;
       document.getElementById("screenApp").hidden = false;
+      window.scrollTo(0, 0);
     }
 
     if (currentLang) {
@@ -203,4 +210,14 @@
 
     function openTab(name) {
       document.querySelectorAll(".tab-btn[data-t]").forEach((b) => {
-        b.classList.toggle("active", b.get
+        b.classList.toggle("active", b.getAttribute("data-t") === name);
+      });
+      document.getElementById("t-home").hidden = name !== "home";
+      document.getElementById("t-plans").hidden = name !== "plans";
+      document.getElementById("t-dash").hidden = name !== "dash";
+    }
+
+    function isOwner(email) {
+      return String(email || "").trim().toLowerCase() === OWNER.toLowerCase();
+    }
+
