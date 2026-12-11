@@ -1,0 +1,642 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>مِداد | حوّل فيديو يوتيوب إلى محتوى</title>
+<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@700&family=IBM+Plex+Sans+Arabic:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#120f1f;--card:#1c1830cc;--line:#352e55;--text:#eeebfa;--mut:#a59fc4;--vio:#8b5cf6;--em:#34d399}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+body{font:16px/1.7 "IBM Plex Sans Arabic",Tahoma,sans-serif;color:var(--text);background:radial-gradient(60rem 30rem at 85% -10%,#4c1d9566,transparent),radial-gradient(40rem 25rem at 0 40%,#065f4640,transparent),var(--bg);min-height:100vh}
+.wrap{max-width:960px;margin:auto;padding:20px 16px 60px}
+h1,h2,h3,.logo{font-family:Alexandria,Tahoma,sans-serif;line-height:1.5}
+h1{font-size:clamp(1.7rem,5vw,2.7rem);margin:32px 0 8px}
+h2{font-size:1.25rem}
+nav{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.logo{font-size:1.4rem;margin-inline-end:auto;color:var(--em)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;margin-top:18px;backdrop-filter:blur(12px)}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+input,select,textarea,button{font:inherit;color:inherit;border-radius:10px;border:1px solid var(--line);padding:10px 14px;background:#0e0b1a;width:100%}
+label{display:block;margin-top:10px;color:var(--mut)}
+button{width:auto;cursor:pointer;background:transparent}
+button.main,button.on{background:var(--vio);border-color:var(--vio);color:#fff;font-weight:600}
+button:disabled{opacity:.5;cursor:wait}
+:focus-visible{outline:2px solid var(--em);outline-offset:2px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.mut{color:var(--mut)}.em{color:var(--em)}
+.ltr{direction:ltr;text-align:left;unicode-bidi:plaintext;word-break:break-all}
+pre{white-space:pre-wrap;font:inherit;margin-top:10px}
+.price{font-size:1.8rem;color:var(--em);font-weight:600}
+#toast{position:fixed;bottom:20px;inset-inline:16px;max-width:420px;margin:auto;background:#065f46;padding:12px;border-radius:12px;text-align:center}
+.item{border-top:1px solid var(--line);padding:12px 0}
+.wrap>nav{position:sticky;top:0;z-index:5;background:#120f1fee;padding:10px 0}
+button,input,select{transition:.2s}button:active{transform:scale(.97)}
+button:disabled::after{content:'';display:inline-block;width:12px;height:12px;margin-inline-start:8px;border:2px solid;border-top-color:transparent;border-radius:50%;animation:spin .7s linear infinite}
+main{animation:in .25s ease}
+@keyframes spin{to{transform:rotate(1turn)}}@keyframes in{from{opacity:0}}
+#lang{position:fixed;inset:0;z-index:20;overflow:auto;background:radial-gradient(35rem 30rem at 100% 0,#065f4666,transparent),#0a1214;text-align:center;padding:32px 20px;animation:in .3s}
+.bolt{width:80px;height:80px;margin:auto;border-radius:24px;display:grid;place-items:center;font-size:2.4rem;background:linear-gradient(135deg,#34d399,#0ea5e9);box-shadow:0 0 50px #34d39966}
+.badge{display:inline-block;margin-top:24px;border:1px solid #34d39966;border-radius:99px;padding:6px 18px;color:var(--em)}
+.langs{display:grid;grid-template-columns:1fr 1fr;gap:14px;max-width:460px;margin:28px auto}
+.langs button{width:100%;padding:22px 8px;border-radius:24px;background:#10151a;border-color:#1f4a47;font-size:1.2rem;font-weight:600}
+.langs button:hover{border-color:var(--em)}.langs span{display:block;font-size:3rem}.langs small{display:block;color:var(--mut);font-weight:400}
+@media(prefers-reduced-motion:reduce){*{animation-duration:0s!important;transition:none!important}}
+.wrap>nav{background:#120f1f;margin:-20px -16px 0;padding:10px 12px;flex-wrap:nowrap;overflow-x:auto;gap:6px;border-bottom:1px solid var(--line)}
+nav button{padding:6px 8px;font-size:.8rem;white-space:nowrap;flex:none}.logo{font-size:1.1rem}
+a.wa{display:block;margin-top:14px;padding:12px;border-radius:10px;background:#25d366;color:#052e16;font-weight:600;text-align:center;text-decoration:none}
+.log{max-height:300px;overflow:auto}
+</style>
+</head>
+<body>
+<div id="lang" hidden>
+  <div class="bolt">⚡</div><p class="badge">✨ هندسة الأفكار · Ideas Engineering</p>
+  <h1>اختر لغتك</h1><p class="mut">Choose your language · Choisissez · Elige</p>
+  <div class="langs"><button data-lang="ar" lang="ar"><span>🇸🇦</span>العربية<small>أهلاً بك ✨</small></button><button data-lang="en" lang="en"><span>🇬🇧</span>English<small>Welcome ✨</small></button><button data-lang="fr" lang="fr"><span>🇫🇷</span>Français<small>Bienvenue ✨</small></button><button data-lang="es" lang="es"><span>🇪🇸</span>Español<small>Bienvenido ✨</small></button></div>
+</div>
+<div class="wrap">
+<nav>
+  <span class="logo">مِداد</span>
+  <button data-view="home" class="on">الرئيسية</button>
+  <button data-view="pricing">الباقات والدفع</button>
+  <button data-view="admin">لوحة التحكم</button>
+  <button id="openLang" aria-label="Language">🌐</button>
+</nav>
+
+<main id="home">
+  <h1>فيديو واحد، أربعة أشكال من المحتوى</h1>
+  <p class="mut">الصق رابط يوتيوب أو مقال واختر الصيغة التي تريد نشرها.</p>
+  <p id="mode" class="em"></p>
+  <section class="card">
+    <label for="email">البريد الإلكتروني</label>
+    <input id="email" type="email" class="ltr" placeholder="you@example.com">
+    <label for="yt">رابط الفيديو أو المقال</label>
+    <input id="yt" type="url" class="ltr" placeholder="https://...">
+    <label for="format">الصيغة</label>
+    <select id="format"><option value="مقال">مقال</option><option value="منشور سوشيال">منشور سوشيال</option><option value="تلخيص">تلخيص</option><option value="أفكار قصيرة">أفكار قصيرة</option></select>
+    <p id="account" class="mut">أدخل بريدك لعرض رصيدك وخطتك.</p>
+    <div class="row"><button class="main" id="gen">توليد المحتوى</button></div>
+    <p id="stage" class="em" role="status"></p>
+    <p class="mut"><small>نسجّل البريد ووقت الزيارة لإدارة حسابك.</small></p>
+  </section>
+  <section class="card" id="result" hidden>
+    <h2>النتيجة</h2>
+    <pre id="output" dir="auto"></pre>
+    <div class="row"><button class="main" id="copy">نسخ المحتوى</button><button id="again">توليد صيغة أخرى</button></div>
+  </section>
+</main>
+
+<main id="pricing" hidden>
+  <h1>اختر باقتك</h1>
+  <div class="grid" id="plans"></div>
+  <section class="card">
+    <h2>الدفع عبر Binance</h2>
+    <div id="binance"></div>
+    <div class="row"><button id="copyPay">نسخ معرف الدفع</button><button id="copyWallet">نسخ عنوان المحفظة</button></div>
+  </section>
+  <section class="card">
+    <h2>أرسل إثبات الدفع</h2>
+    <label for="pEmail">البريد الإلكتروني</label><input id="pEmail" type="email" class="ltr">
+    <label for="pPlan">الباقة</label><select id="pPlan"></select>
+    <label for="tx">رقم العملية (TxID أو Order ID)</label><input id="tx" class="ltr">
+    <div class="row"><button class="main" id="send">إرسال طلب التفعيل</button></div>
+    <a id="waProof" class="wa" target="_blank" rel="noopener" hidden>أرسل الإشعار على واتساب</a>
+  </section>
+  <section class="card">
+    <h2>مساعد الدفع</h2>
+    <p id="answer" role="status" style="white-space:pre-wrap"></p>
+    <label for="ask">سؤالك</label><input id="ask" maxlength="300">
+    <div class="row"><button class="main" id="askBtn">اسأل</button></div>
+  </section>
+</main>
+
+<main id="admin" hidden>
+  <h1>لوحة التحكم</h1>
+  <section class="card" id="login">
+    <label for="pass">كلمة السر</label><input id="pass" type="password" class="ltr" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false">
+    <p id="loginMsg" class="em" role="alert"></p>
+    <div class="row"><button class="main" id="enter">دخول</button><button type="button" id="peek" aria-label="إظهار كلمة السر">👁</button></div>
+  </section>
+  <div id="panel" hidden>
+    <section class="card"><h2>السجل: الإيميلات المسجلة</h2><div id="emails" class="log"></div></section>
+    <section class="card"><h2>السجل: الزيارات</h2><div id="visits" class="log"></div></section>
+    <section class="card"><h2>إحصاءات الموقع</h2><div class="grid" id="stats"></div><div class="row"><button id="reload">تحديث</button></div></section>
+    <section class="card">
+      <h2>المسوّق الذكي</h2>
+      <label for="adUrl">رابط موقعك</label><input id="adUrl" class="ltr" placeholder="https://your-site.com">
+      <label for="adTo">المنصة</label><select id="adTo"><option>فيسبوك</option><option>إنستغرام</option><option>واتساب</option><option>X</option></select>
+      <label for="adNote">الجمهور أو العرض (اختياري)</label><input id="adNote">
+      <div class="row"><button class="main" id="makeAd">اكتب إعلاناً</button></div>
+      <p id="adSource" class="em" role="status"></p>
+      <textarea id="ad" rows="8"></textarea>
+      <div class="row"><button id="copyAd">نسخ الإعلان</button><button id="waAd">مشاركة في واتساب</button><button id="xAd">مشاركة في X</button><button id="fbAd">مشاركة في فيسبوك</button></div>
+    </section>
+    <section class="card"><h2>طلبات الاشتراك</h2><div id="requests"></div></section>
+    <section class="card">
+      <h2>رصيد مستخدم</h2>
+      <label for="uEmail">البريد الإلكتروني</label><input id="uEmail" type="email" class="ltr">
+      <label for="uCredits">الرصيد الجديد</label><input id="uCredits" type="number" min="0">
+      <label for="uPlan">الخطة</label><select id="uPlan"><option value="free">Free</option><option value="pro">Pro</option></select>
+      <div class="row"><button class="main" id="saveUser">حفظ المستخدم</button></div>
+    </section>
+    <section class="card">
+      <h2>بيانات Binance</h2>
+      <label for="bPay">Binance Pay ID</label><input id="bPay" class="ltr">
+      <label for="bWallet">عنوان المحفظة</label><input id="bWallet" class="ltr">
+      <label for="bNet">الشبكة</label><input id="bNet" class="ltr">
+      <label for="bNote">تعليمات الدفع</label><textarea id="bNote" rows="3"></textarea>
+      <div class="row"><button class="main" id="saveBinance">حفظ البيانات</button><button id="logout">تسجيل الخروج</button></div>
+    </section>
+  </div>
+</main>
+</div>
+<div id="toast" role="alert" hidden></div>
+
+<script>
+/* ═══════════ ✏️ عدّل بياناتك هنا فقط ═══════════ */
+const CONFIG = {
+  WHATSAPP: '249963628364',   // رقمك بمفتاح السودان وبدون الصفر
+  // دالة Vercel: تستقبل POST {url,type,email} وتعيد {result, credits} أو {error}
+  BACKEND_URL: '/api/smart-service',
+  // من Supabase > Project Settings > API
+  SUPABASE_URL: 'https://kushjruwwuoqvofuxanb.supabase.co',
+  SUPABASE_ANON_KEY: 'sb_publishable_Q3RsrE2R8Jcvw5tTOc3hfQ_DO_NzFN6',   // مفتاح anon/publishable فقط. لا تضع service_role أبداً
+  // 💰 بيانات Binance الخاصة بك
+  BINANCE: {
+    pay: '1288458159',
+    wallet: 'TPr2e4FvrVhwp7jvPdNXUqEcDvmQRmsfdC',
+    net: 'TRC20',
+    note: 'حوّل مبلغ الباقة بعملة USDT على الشبكة المذكورة، ثم أرسل رقم العملية (TxID) في النموذج أدناه.'
+  },
+  // 💳 الباقات
+  PLANS: {
+    free:    {name:'المجانية',       price:0,  credits:3},
+    creator: {name:'منشئ المحتوى',  price:9,  credits:50},
+    pro:     {name:'الاحترافية',     price:19, credits:200}
+  }
+};
+// 🔑 كلمة سر الوضع التجريبي فقط (ظاهرة لمن يفتح الكود).
+// في وضع Supabase تُفحص كلمة السر داخل قاعدة البيانات (انظر schema.sql)
+const ADMIN_PASS = '';   // اتركها فارغة: الموقع مربوط بـ Supabase وكلمة السر محفوظة هناك
+/* ═════════════════════════════════════════════ */
+
+const $ = id => document.getElementById(id);
+const LIVE = !!(CONFIG.SUPABASE_URL && CONFIG.SUPABASE_ANON_KEY);
+let adminPass = '';
+
+const store = {
+  get(k, d){ try { return JSON.parse(localStorage.getItem('midad_'+k)) ?? d } catch { return d } },
+  set(k, v){ try { localStorage.setItem('midad_'+k, JSON.stringify(v)) } catch {} }
+};
+
+function toast(msg){
+  $('toast').textContent = t(msg); $('toast').hidden = false;
+  clearTimeout(toast.t); toast.t = setTimeout(() => $('toast').hidden = true, 3500);
+}
+
+/* ─── اللغات: النص العربي هو المفتاح، ثم en | fr | es ─── */
+const DICT = Object.fromEntries(`الرئيسية|Home|Accueil|Inicio
+الباقات والدفع|Plans|Offres|Planes
+لوحة التحكم|Dashboard|Tableau de bord|Panel
+اختر لغتك|Choose your language|Choisissez votre langue|Elige tu idioma
+فيديو واحد، أربعة أشكال من المحتوى|One video, four kinds of content|Une vidéo, quatre contenus|Un video, cuatro contenidos
+الصق رابط يوتيوب أو مقال واختر الصيغة التي تريد نشرها.|Paste a YouTube or article link and pick a format.|Collez un lien YouTube ou d’article et choisissez un format.|Pega un enlace de YouTube o de un artículo y elige un formato.
+البريد الإلكتروني|Email|E-mail|Correo
+رابط الفيديو أو المقال|Video or article link|Lien vidéo ou article|Enlace de video o artículo
+الصيغة|Format|Format|Formato
+مقال|Article|Article|Artículo
+منشور سوشيال|Social post|Publication sociale|Publicación social
+تلخيص|Summary|Résumé|Resumen
+أفكار قصيرة|Short ideas|Idées courtes|Ideas breves
+أدخل بريدك لعرض رصيدك وخطتك.|Enter your email to see your balance.|Saisissez votre e-mail pour voir votre solde.|Escribe tu correo para ver tu saldo.
+توليد المحتوى|Generate|Générer|Generar
+النتيجة|Result|Résultat|Resultado
+نسخ المحتوى|Copy|Copier|Copiar
+توليد صيغة أخرى|Try another format|Autre format|Otro formato
+اختر باقتك|Choose your plan|Choisissez votre offre|Elige tu plan
+المجانية|Free|Gratuite|Gratis
+منشئ المحتوى|Creator|Créateur|Creador
+الاحترافية|Pro|Pro|Pro
+محاولة|credits|crédits|créditos
+الدفع عبر Binance|Pay with Binance|Payer avec Binance|Pagar con Binance
+عنوان المحفظة|Wallet address|Adresse du portefeuille|Dirección de la billetera
+الشبكة|Network|Réseau|Red
+نسخ معرف الدفع|Copy Pay ID|Copier le Pay ID|Copiar Pay ID
+نسخ عنوان المحفظة|Copy address|Copier l’adresse|Copiar dirección
+حوّل مبلغ الباقة بعملة USDT على الشبكة المذكورة، ثم أرسل رقم العملية (TxID) في النموذج أدناه.|Send the plan price in USDT on the network above, then submit the TxID below.|Envoyez le montant en USDT sur ce réseau, puis indiquez le TxID ci-dessous.|Envía el importe en USDT por esa red y luego indica el TxID abajo.
+أرسل إثبات الدفع|Send payment proof|Envoyer la preuve|Enviar comprobante
+الباقة|Plan|Offre|Plan
+رقم العملية (TxID أو Order ID)|TxID or Order ID|TxID ou Order ID|TxID u Order ID
+إرسال طلب التفعيل|Request activation|Demander l’activation|Solicitar activación
+كلمة السر|Password|Mot de passe|Contraseña
+دخول|Sign in|Connexion|Entrar
+طلبات الاشتراك|Requests|Demandes|Solicitudes
+رصيد مستخدم|User balance|Solde utilisateur|Saldo de usuario
+الرصيد الجديد|New balance|Nouveau solde|Nuevo saldo
+الخطة|Plan|Offre|Plan
+حفظ المستخدم|Save user|Enregistrer|Guardar usuario
+بيانات Binance|Binance details|Données Binance|Datos de Binance
+تعليمات الدفع|Payment instructions|Instructions de paiement|Instrucciones de pago
+حفظ البيانات|Save|Enregistrer|Guardar
+تسجيل الخروج|Sign out|Déconnexion|Salir
+المحاولات المتبقية|Credits left|Crédits restants|Créditos restantes
+الوضع التجريبي: البيانات محفوظة في متصفحك فقط.|Demo mode: data stays in your browser.|Mode démo : données dans votre navigateur.|Modo demo: datos solo en tu navegador.
+جارٍ قراءة الرابط…|Reading link…|Lecture du lien…|Leyendo enlace…
+جارٍ استخراج النص…|Extracting text…|Extraction du texte…|Extrayendo texto…
+جارٍ صياغة المحتوى…|Writing…|Rédaction…|Redactando…
+نموذج تجريبي: لم يُحلَّل الفيديو فعلياً|Demo sample: the video was not analyzed|Exemple : la vidéo n’a pas été analysée|Ejemplo: el video no fue analizado
+النقطة الأولى من الفيديو|First point from the video|Premier point de la vidéo|Primer punto del video
+دعوة القارئ للتعليق|Invite readers to comment|Invitez à commenter|Invita a comentar
+أدخل بريداً إلكترونياً صحيحاً|Enter a valid email|E-mail invalide|Correo no válido
+أدخل رابطاً يبدأ بـ http أو https|Enter an http or https link|Saisissez un lien http ou https|Escribe un enlace http o https
+انتهى رصيدك. اختر باقة من صفحة الباقات|No credits left. Choose a plan.|Plus de crédits. Choisissez une offre.|Sin créditos. Elige un plan.
+أدخل رقم العملية كاملاً|Enter the full TxID|Saisissez le TxID complet|Escribe el TxID completo
+رقم العملية مُرسل من قبل|TxID already submitted|TxID déjà envoyé|TxID ya enviado
+وصل طلبك وهو قيد المراجعة|Request received, under review|Demande reçue, en cours d’examen|Solicitud recibida, en revisión
+تم النسخ|Copied|Copié|Copiado
+تعذر النسخ، حدد النص وانسخه يدوياً|Copy failed, copy manually|Échec, copiez manuellement|Error, copia manualmente
+أدخل رصيداً صحيحاً|Enter a valid balance|Solde invalide|Saldo no válido
+تم حفظ المستخدم|User saved|Utilisateur enregistré|Usuario guardado
+تم حفظ بيانات الدفع|Payment details saved|Données enregistrées|Datos guardados
+كلمة السر غير صحيحة|Wrong password|Mot de passe incorrect|Contraseña incorrecta
+قيد المراجعة|Pending|En attente|Pendiente
+مقبول|Approved|Approuvé|Aprobado
+مرفوض|Rejected|Refusé|Rechazado
+موافقة|Approve|Approuver|Aprobar
+رفض|Reject|Refuser|Rechazar
+لا توجد طلبات بعد.|No requests yet.|Aucune demande.|Sin solicitudes.
+تعذرت قراءة الرابط. تأكد أنه صفحة عامة تحتوي على نص أو فيديو يوتيوب|Could not read the link. Use a public text page or a YouTube video.|Lien illisible. Utilisez une page publique ou une vidéo YouTube.|No se pudo leer el enlace. Usa una página pública o un video de YouTube.
+أرسل الإشعار على واتساب|Send receipt on WhatsApp|Envoyer le reçu sur WhatsApp|Enviar recibo por WhatsApp
+وصل طلبك. أرسل الإشعار على واتساب وأرفق صورته|Request received. Send the receipt image on WhatsApp.|Demande reçue. Envoyez le reçu sur WhatsApp.|Solicitud recibida. Envía el recibo por WhatsApp.
+مساعد الدفع|Payment assistant|Assistant de paiement|Asistente de pago
+سؤالك|Your question|Votre question|Tu pregunta
+اسأل|Ask|Demander|Preguntar
+نسجّل البريد ووقت الزيارة لإدارة حسابك.|We record your email and visit time to manage your account.|Nous enregistrons votre e-mail et l’heure de visite.|Registramos tu correo y la hora de visita.
+رد تلقائي: اختر الباقة، حوّل المبلغ إلى البيانات المعروضة أعلاه، اكتب رقم العملية، ثم أرسل الإشعار على واتساب.|Auto reply: pick a plan, pay to the details above, enter the TxID, then send the receipt on WhatsApp.|Réponse auto : choisissez, payez aux coordonnées ci-dessus, saisissez le TxID, envoyez le reçu.|Respuesta automática: elige plan, paga a los datos de arriba, escribe el TxID y envía el recibo.
+تعذر توليد المحتوى حالياً. حاول مرة أخرى بعد قليل|Could not generate content. Try again shortly.|Génération impossible. Réessayez bientôt.|No se pudo generar. Inténtalo en un momento.
+تعذر على الخادم قراءة هذا الفيديو. تأكد أنه عام ثم حاول لاحقاً|The server could not read this video. Make sure it is public.|Le serveur n’a pas pu lire cette vidéo. Vérifiez qu’elle est publique.|El servidor no pudo leer el video. Comprueba que sea público.
+الخدمة مزدحمة الآن. حاول بعد دقيقة|Service busy. Try again in a minute.|Service saturé. Réessayez dans une minute.|Servicio ocupado. Prueba en un minuto.
+خدمة التوليد غير متاحة حالياً|Generation is unavailable right now.|Génération indisponible.|Generación no disponible.
+إحصاءات الموقع|Site statistics|Statistiques|Estadísticas
+تحديث|Refresh|Actualiser|Actualizar
+الزوار|Visitors|Visiteurs|Visitantes
+زوار اليوم|Today|Aujourd’hui|Hoy
+الزيارات|Visits|Visites|Visitas
+النقرات|Clicks|Clics|Clics
+المسوّق الذكي|AI marketer|Marketeur IA|Publicista IA
+رابط موقعك|Your site link|Lien du site|Enlace del sitio
+المنصة|Platform|Plateforme|Plataforma
+الجمهور أو العرض (اختياري)|Audience or offer (optional)|Public ou offre (facultatif)|Público u oferta (opcional)
+اكتب إعلاناً|Write an ad|Rédiger une annonce|Crear anuncio
+نسخ الإعلان|Copy ad|Copier|Copiar anuncio
+مشاركة في واتساب|Share on WhatsApp|Partager sur WhatsApp|Compartir en WhatsApp
+مشاركة في X|Share on X|Partager sur X|Compartir en X
+مشاركة في فيسبوك|Share on Facebook|Partager sur Facebook|Compartir en Facebook
+كتبه الذكاء الاصطناعي. راجعه قبل النشر.|Written by AI. Review before posting.|Rédigé par IA. À relire.|Escrito por IA. Revísalo.
+قالب جاهز وليس ذكاءً اصطناعياً: دالة marketer غير متصلة.|Ready template, not AI: marketer function not connected.|Modèle prêt, pas d’IA : fonction non connectée.|Plantilla, no IA: función no conectada.
+عندك فيديو يستحق أن يُقرأ؟|Got a video worth reading?|Une vidéo qui mérite d’être lue ?|¿Un video que merece leerse?
+فيديو واحد يكفي لأكثر من منشور.|One video, many posts.|Une vidéo, plusieurs publications.|Un video, varias publicaciones.
+حوّل مشاهدتك إلى محتوى مكتوب.|Turn watching into writing.|Transformez la vidéo en texte.|Convierte videos en texto.
+مِداد يحوّل رابط يوتيوب إلى مقال أو منشور أو تلخيص.|Midad turns a YouTube link into an article, post or summary.|Midad transforme un lien YouTube en article, post ou résumé.|Midad convierte un enlace de YouTube en artículo, post o resumen.
+جرّبه الآن:|Try it now:|Essayez :|Pruébalo:`.split('\n').map(l => { const [k, ...v] = l.split('|'); return [k, v] }));
+let lang = 'ar';
+const t = s => DICT[s]?.[['en','fr','es'].indexOf(lang)] || s;
+function translate(root){
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  for(let n; (n = walker.nextNode());){
+    n.ar ??= n.nodeValue;
+    const key = n.ar.trim();
+    if(DICT[key] && !n.parentElement.closest('#lang,#output,#requests,.ltr')) n.nodeValue = n.ar.replace(key, t(key));
+  }
+}
+function setLang(code){
+  lang = code; store.set('lang', code);
+  document.documentElement.lang = code;
+  document.documentElement.dir = code === 'ar' ? 'rtl' : 'ltr';
+  translate(document.body);
+  $('lang').hidden = true; document.body.style.overflow = '';
+  if(validEmail($('email').value.trim())) refreshAccount().catch(e => toast(e.message));
+  if(!$('panel').hidden) showRequests().catch(e => toast(e.message));
+}
+const openLang = () => { $('lang').hidden = false; document.body.style.overflow = 'hidden' };
+
+/* ─── طبقة البيانات: Supabase أو تجريبي محلي ─── */
+async function rpc(fn, args){
+  const r = await fetch(`${CONFIG.SUPABASE_URL}/rest/v1/rpc/${fn}`, {
+    method:'POST',
+    headers:{'Content-Type':'application/json', apikey:CONFIG.SUPABASE_ANON_KEY},
+    body:JSON.stringify(args)
+  });
+  const data = await r.json().catch(() => null);
+  if(!r.ok) throw new Error(data?.message || 'تعذر الاتصال بقاعدة البيانات');
+  return data;
+}
+function localUser(email){
+  const users = store.get('users', {});
+  return users[email] || {credits:CONFIG.PLANS.free.credits, plan:'free'};
+}
+function saveLocalUser(email, u){
+  store.set('users', {...store.get('users', {}), [email]:u});
+}
+const getUser = async email => LIVE ? rpc('get_user', {p_email:email}) : localUser(email);
+
+async function getBinance(){
+  const saved = LIVE ? await rpc('get_settings', {}) : store.get('binance', null);
+  return saved || CONFIG.BINANCE;
+}
+async function submitRequest(req){
+  if(LIVE) return rpc('submit_request', {p_email:req.email, p_package:req.pack, p_txid:req.txid});
+  const list = store.get('requests', []);
+  if(list.some(x => x.txid === req.txid)) throw new Error('رقم العملية مُرسل من قبل');
+  store.set('requests', [{...req, id:Date.now(), status:'pending'}, ...list]);
+}
+async function admin(action, data = {}){
+  if(LIVE) return rpc('admin_action', {p_pass:adminPass, p_action:action, p_data:data});
+  if(!ADMIN_PASS || adminPass !== ADMIN_PASS) throw new Error('كلمة السر غير صحيحة');
+  const list = store.get('requests', []);
+  if(action === 'list') return list;
+  if(action === 'binance') store.set('binance', data);
+  if(action === 'user') saveLocalUser(data.email, {credits:data.credits, plan:data.plan});
+  if(action === 'approve' || action === 'reject'){
+    const q = list.find(x => x.id === data.id && x.status === 'pending');
+    if(!q) return;
+    q.status = action === 'approve' ? 'approved' : 'rejected';
+    if(action === 'approve')
+      saveLocalUser(q.email, {plan:'pro', credits:localUser(q.email).credits + CONFIG.PLANS[q.pack].credits});
+    store.set('requests', list);
+  }
+}
+
+/* ─── أدوات الواجهة ─── */
+const validEmail = e => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);
+const validURL = u => { try { return ['http:','https:'].includes(new URL(u).protocol) && /^https?:\/\//i.test(u) } catch { return false } };
+const emailOf = id => {
+  const e = $(id).value.trim().toLowerCase();
+  if(!validEmail(e)) throw new Error('أدخل بريداً إلكترونياً صحيحاً');
+  return e;
+};
+// يعرض أي خطأ للمستخدم ويمنع النقر المزدوج
+const on = (id, fn) => $(id).onclick = async () => {
+  $(id).disabled = true;
+  try { await fn() } catch(e) { toast(e.message) }
+  $(id).disabled = false;
+};
+async function copy(text){
+  try { await navigator.clipboard.writeText(text); toast('تم النسخ') }
+  catch { toast('تعذر النسخ، حدد النص وانسخه يدوياً') }
+}
+function showAccount(u){
+  $('account').textContent = `${t('المحاولات المتبقية')}: ${u.credits} | ${t('الخطة')}: ${u.plan === 'pro' ? 'Pro' : 'Free'}`;
+}
+async function refreshAccount(){
+  const u = await getUser(emailOf('email'));
+  showAccount(u);
+  return u;
+}
+$('email').onchange = () => refreshAccount().catch(e => toast(e.message));
+
+/* ─── التوليد ─── */
+// الصيغة في الواجهة ← النوع الذي تفهمه الدالة
+const TYPES = {'مقال':'article', 'منشور سوشيال':'post', 'تلخيص':'chapters', 'أفكار قصيرة':'post'};
+// تنظيف رموز Markdown ليظهر النص مرتباً
+const clean = s => s.replace(/\r/g,'').replace(/```\w*\n?/g,'').replace(/^#{1,6}\s+/gm,'')
+  .replace(/\*\*(.+?)\*\*/g,'$1').replace(/^\s*[*-]\s+/gm,'• ').replace(/\n{3,}/g,'\n\n').trim();
+async function generate(){
+  const email = emailOf('email'), url = $('yt').value.trim(), format = $('format').value;
+  if(!validURL(url)) throw new Error('أدخل رابطاً يبدأ بـ http أو https');
+  const user = await refreshAccount();
+  if(user.credits < 1) throw new Error('انتهى رصيدك. اختر باقة من صفحة الباقات');
+  const api = CONFIG.BACKEND_URL; // ثابت لكل الزوار
+  const stages = ['جارٍ قراءة الرابط…','جارٍ استخراج النص…','جارٍ صياغة المحتوى…'];
+  let i = 0; $('stage').textContent = t(stages[0]);
+  const timer = setInterval(() => $('stage').textContent = t(stages[++i] || stages[2]), 900);
+  try {
+    let r;
+    try {
+      r = await fetch(api, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({url, type:TYPES[format], email, format, lang})});
+    } catch { throw new Error('تعذر الاتصال بالدالة: تحقق من نشرها ومن إعدادات CORS') }
+    const raw = await r.text();
+    const isHtml = x => /^\s*<(!doctype|html)/i.test(x);
+    let data = {}; try { data = JSON.parse(raw) } catch { if(r.ok) data = raw }
+    const found = typeof data === 'string' ? data : data?.result || data?.content || data?.text || data?.output || data?.summary;
+    if(!r.ok || typeof found !== 'string' || !found.trim() || isHtml(found)){
+      console.error('smart-service', r.status, raw.slice(0, 500)); // التفاصيل التقنية للمطور فقط
+      let why = 'تعذر توليد المحتوى حالياً. حاول مرة أخرى بعد قليل';
+      if(r.status === 422) why = 'تعذرت قراءة الرابط. تأكد أنه صفحة عامة تحتوي على نص أو فيديو يوتيوب';
+      else if([401,403,404].includes(r.status)) why = 'خدمة التوليد غير متاحة حالياً';
+      else if(/mime type|text\/html/i.test(raw) || isHtml(raw)) why = 'تعذر على الخادم قراءة هذا الفيديو. تأكد أنه عام ثم حاول لاحقاً';
+      else if(r.status === 402) why = 'انتهى رصيدك. اختر باقة من صفحة الباقات';
+      else if(r.status === 429) why = 'الخدمة مزدحمة الآن. حاول بعد دقيقة';
+      // رسالة الدالة نفسها (data.error) لها الأولوية إن كانت نصاً مفهوماً
+      const err = data?.error?.message || data?.error;
+      if(typeof err === 'string' && err.trim() && !isHtml(err)) why = err;
+      throw new Error(`${t(why)} (${r.status})`);
+    }
+    const content = clean(found);
+    // الخادم يخصم المحاولة ويعيد الرصيد الجديد، فنعرضه فوراً
+    const left = [data?.credits, data?.remainingCredits].find(Number.isInteger) ?? null;
+    $('output').textContent = content;
+    $('result').hidden = false;
+    $('result').scrollIntoView({behavior:'smooth'});
+    if(left !== null) showAccount({...user, credits:left});
+    else await refreshAccount().catch(() => {}); // فشل التحديث لا يخفي النتيجة
+    $('stage').textContent = '';
+  } catch(e) {
+    $('result').hidden = true;
+    $('stage').textContent = t(e.message);
+    throw e;
+  } finally { clearInterval(timer) }
+}
+on('gen', generate);
+on('again', async () => {
+  $('format').selectedIndex = ($('format').selectedIndex + 1) % $('format').length;
+  await generate();
+});
+on('copy', () => copy($('output').textContent));
+/* ─── الباقات والدفع ─── */
+for(const [key, p] of Object.entries(CONFIG.PLANS)){
+  $('plans').insertAdjacentHTML('beforeend', `<article class="card"><h3>${p.name}</h3><p class="price">${p.price}$</p><p>${p.credits} <span>محاولة</span></p></article>`);
+  if(p.price) $('pPlan').add(new Option(p.name, key));
+}
+let pay = CONFIG.BINANCE;
+function el(tag, text, cls = ''){
+  const n = document.createElement(tag); n.textContent = text; n.className = cls; return n;
+}
+async function showBinance(){
+  pay = await getBinance();
+  $('binance').replaceChildren(
+    el('p','Binance Pay ID','mut'), el('p',pay.pay,'ltr'),
+    el('p','عنوان المحفظة','mut'), el('p',pay.wallet,'ltr'),
+    el('p','الشبكة','mut'), el('p',pay.net,'ltr'), el('pre',pay.note));
+  translate($('binance'));
+  for(const [id, k] of [['bPay','pay'],['bWallet','wallet'],['bNet','net'],['bNote','note']]) $(id).value = pay[k];
+}
+on('copyPay', () => copy(pay.pay));
+on('copyWallet', () => copy(pay.wallet));
+on('send', async () => {
+  const email = emailOf('pEmail'), txid = $('tx').value.trim();
+  if(txid.length < 8) throw new Error('أدخل رقم العملية كاملاً');
+  await submitRequest({email, txid, pack:$('pPlan').value});
+  const msg = `إشعار دفع - مِداد\nالبريد: ${email}\nالباقة: ${CONFIG.PLANS[$('pPlan').value].name}\nرقم العملية: ${txid}`;
+  $('waProof').href = `https://wa.me/${CONFIG.WHATSAPP}?text=${encodeURIComponent(msg)}`;
+  $('waProof').hidden = false;
+  $('tx').value = ''; toast('وصل طلبك. أرسل الإشعار على واتساب وأرفق صورته');
+});
+
+/* ─── مساعد الدفع ─── */
+on('askBtn', async () => {
+  const question = $('ask').value.trim();
+  if(!question) return;
+  $('answer').textContent = '…';
+  try {
+    const r = await fetch(CONFIG.BACKEND_URL, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({action:'chat', question, lang})});
+    const d = await r.json();
+    if(!r.ok || !d.answer) throw 0;
+    $('answer').textContent = d.answer;
+  } catch {
+    $('answer').textContent = t('رد تلقائي: اختر الباقة، حوّل المبلغ إلى البيانات المعروضة أعلاه، اكتب رقم العملية، ثم أرسل الإشعار على واتساب.');
+  }
+});
+
+/* ─── السجل ─── */
+async function showLog(){
+  if(!LIVE) return;
+  const log = await rpc('admin_log', {p_pass:adminPass});
+  const when = d => new Date(d).toLocaleString('ar-EG');
+  const fill = (id, rows) => $(id).replaceChildren(...rows.map(x => el('p', x, 'item')));
+  fill('emails', log.emails.map(x => `${x.email} | الرصيد ${x.credits} | ${x.plan} | ${when(x.created_at)}`));
+  fill('visits', log.visits.map(x => `زائر ${x.visitor.slice(-5)} | ${when(x.created_at)}`));
+}
+
+/* ─── لوحة التحكم ─── */
+async function showRequests(){
+  const list = await admin('list');
+  $('requests').replaceChildren(...list.map(q => {
+    const box = el('div','','item');
+    const status = t({pending:'قيد المراجعة', approved:'مقبول', rejected:'مرفوض'}[q.status]);
+    box.append(el('p',q.email,'ltr'), el('p',`${t(CONFIG.PLANS[q.pack || q.package]?.name)} | ${status}`), el('p','TxID: '+q.txid,'ltr'));
+    if(q.status === 'pending') for(const [action, label] of [['approve','موافقة'],['reject','رفض']]){
+      const b = el('button',t(label));
+      b.onclick = async () => {
+        b.disabled = true;
+        try { await admin(action, {id:q.id}); await showRequests() } catch(e) { toast(e.message) }
+      };
+      box.append(b, ' ');
+    }
+    return box;
+  }));
+  if(!list.length) $('requests').textContent = t('لا توجد طلبات بعد.');
+}
+on('enter', async () => {
+  // تحويل الأرقام العربية إلى إنجليزية وحذف المسافات والرموز الخفية
+  adminPass = $('pass').value
+    .replace(/[٠-٩۰-۹]/g, d => d.charCodeAt(0) & 15)
+    .replace(/[\s\u200B-\u200F\u202A-\u202E\u2066-\u2069]/g, '');
+  $('loginMsg').textContent = '…';
+  try {
+    await showRequests();
+    await showBinance();
+  } catch(e) {
+    adminPass = '';
+    $('loginMsg').textContent = /Could not find the function/.test(e.message) ? 'قاعدة البيانات غير مجهزة: شغّل ملف schema.sql' : t(e.message);
+    return;
+  }
+  $('loginMsg').textContent = '';
+  showLog().catch(() => toast('شغّل ملف update2.sql لعرض السجل'));
+  $('pass').value = ''; $('login').hidden = true; $('panel').hidden = false;
+  showStats().catch(() => toast('شغّل ملف update.sql لعرض الإحصاءات'));
+});
+$('peek').onclick = () => $('pass').type = $('pass').type === 'password' ? 'text' : 'password';
+on('logout', () => { adminPass = ''; $('panel').hidden = true; $('login').hidden = false });
+on('saveUser', async () => {
+  const email = emailOf('uEmail'), credits = Number($('uCredits').value);
+  if($('uCredits').value === '' || !Number.isInteger(credits) || credits < 0) throw new Error('أدخل رصيداً صحيحاً');
+  await admin('user', {email, credits, plan:$('uPlan').value});
+  toast('تم حفظ المستخدم');
+});
+on('saveBinance', async () => {
+  await admin('binance', {pay:$('bPay').value, wallet:$('bWallet').value, net:$('bNet').value, note:$('bNote').value});
+  await showBinance(); toast('تم حفظ بيانات الدفع');
+});
+
+document.querySelectorAll('[data-view]').forEach(btn => btn.onclick = () => {
+  document.querySelectorAll('[data-view]').forEach(b => b.classList.toggle('on', b === btn));
+  document.querySelectorAll('main').forEach(m => m.hidden = m.id !== btn.dataset.view);
+  scrollTo({top:0});
+  if(btn.dataset.view === 'admin' && !$('panel').hidden) showRequests().catch(e => toast(e.message));
+});
+$('mode').textContent = LIVE ? '' : 'الوضع التجريبي: البيانات محفوظة في متصفحك فقط.';
+showBinance().catch(e => toast(e.message));
+
+/* ─── الإحصاءات ─── */
+function visitorId(){
+  let id = store.get('vid', '');
+  if(!id){ id = Date.now().toString(36) + Math.random().toString(36).slice(2); store.set('vid', id) }
+  return id;
+}
+function track(kind){
+  if(adminPass) return; // لا نحسب نشاط المدير
+  if(LIVE) return void rpc('track', {p_kind:kind, p_visitor:visitorId()}).catch(() => {});
+  const x = store.get('stats', {visits:0, clicks:0});
+  x[kind === 'visit' ? 'visits' : 'clicks']++; store.set('stats', x);
+}
+async function showStats(){
+  let x;
+  if(LIVE) x = await rpc('admin_stats', {p_pass:adminPass});
+  else { const l = store.get('stats', {visits:0, clicks:0}); x = {...l, visitors:1, today:1} }
+  $('stats').replaceChildren(...[['visitors','الزوار'],['today','زوار اليوم'],['visits','الزيارات'],['clicks','النقرات']].map(([k, label]) => {
+    const box = el('div',''); box.append(el('p', String(x[k]),'price'), el('p', t(label),'mut')); return box;
+  }));
+}
+track('visit');
+document.addEventListener('click', e => {
+  if(e.target.closest('button,a,summary') && !e.target.closest('#admin,[data-view="admin"]')) track('click');
+});
+on('reload', async () => { await showStats(); await showLog() });
+
+/* ─── المسوّق الذكي ─── */
+if(location.protocol.startsWith('http')) $('adUrl').value = location.origin + location.pathname;
+const siteUrl = () => {
+  const u = $('adUrl').value.trim();
+  if(!/^https?:\/\/\S+\.\S+$/.test(u)) throw new Error('أدخل رابط موقعك كاملاً');
+  return u;
+};
+on('makeAd', async () => {
+  const url = siteUrl(), platform = $('adTo').value, note = $('adNote').value.trim();
+  $('adSource').textContent = '…';
+  try {
+    if(!LIVE) throw 0;
+    const r = await fetch(CONFIG.SUPABASE_URL + '/functions/v1/marketer', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({pass:adminPass, url, platform, note, lang})});
+    const d = await r.json();
+    if(!r.ok || !d.ad) throw 0;
+    $('ad').value = d.ad.includes(url) ? d.ad : d.ad + '\n' + url;
+    $('adSource').textContent = t('كتبه الذكاء الاصطناعي. راجعه قبل النشر.');
+  } catch {
+    const hooks = ['عندك فيديو يستحق أن يُقرأ؟','فيديو واحد يكفي لأكثر من منشور.','حوّل مشاهدتك إلى محتوى مكتوب.'];
+    $('ad').value = `${t(hooks[Math.floor(Math.random()*3)])}\n${t('مِداد يحوّل رابط يوتيوب إلى مقال أو منشور أو تلخيص.')}${note ? '\n' + note : ''}\n${t('جرّبه الآن:')} ${url}`;
+    $('adSource').textContent = t('قالب جاهز وليس ذكاءً اصطناعياً: دالة marketer غير متصلة.');
+  }
+});
+const adText = () => { if(!$('ad').value) throw new Error('اكتب الإعلان أولاً'); return $('ad').value };
+const share = link => window.open(link, '_blank', 'noopener');
+on('copyAd', () => copy(adText()));
+on('waAd', () => share('https://wa.me/?text=' + encodeURIComponent(adText())));
+on('xAd', () => share('https://twitter.com/intent/tweet?text=' + encodeURIComponent(adText())));
+on('fbAd', () => share('https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(siteUrl())));
+
+/* ─── السلاسة: تذكّر البريد واللغة، وزر Enter ─── */
+document.querySelectorAll('[data-lang]').forEach(b => b.onclick = () => setLang(b.dataset.lang));
+$('openLang').onclick = openLang;
+$('email').value = $('pEmail').value = store.get('email', '');
+$('email').addEventListener('input', () => {
+  const v = $('email').value.trim().toLowerCase();
+  if(validEmail(v)){ store.set('email', v); $('pEmail').value = v }
+});
+for(const [input, button] of [['yt','gen'],['pass','enter'],['tx','send'],['ask','askBtn']])
+  $(input).onkeydown = e => { if(e.key === 'Enter') $(button).click() };
+const saved = store.get('lang', '');
+saved ? setLang(saved) : openLang();
+</script>
+</body>
+</html>
