@@ -8,30 +8,31 @@
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: system-ui, -apple-system, sans-serif;
-      background: linear-gradient(180deg, #1b1238 0%, #0b0817 100%);
+      background: linear-gradient(180deg, #1d133d 0%, #0b0817 100%);
       color: #f5f3ff;
       min-height: 100vh;
+      font-size: 17px;
       line-height: 1.75;
     }
-    .wrap { max-width: 680px; margin: 0 auto; padding: 20px 16px 64px; }
+    .wrap { max-width: 720px; margin: 0 auto; padding: 22px 18px 68px; }
 
-    #screenLang { padding-top: 38px; text-align: center; }
-    .lang-title { font-size: 2.15rem; font-weight: 700; color: #fff; margin-bottom: 10px; }
-    .lang-sub { color: #b8b0d8; margin-bottom: 24px; font-size: 1rem; }
-    .lang-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    #screenLang { padding-top: 28px; text-align: center; }
+    .lang-title { font-size: 2.45rem; font-weight: 800; color: #fff; margin-bottom: 10px; }
+    .lang-sub { color: #c4bce6; margin-bottom: 24px; font-size: 1.05rem; }
+    .lang-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
     .lang-btn {
-      background: #1a1430;
+      background: #1d1638;
       color: #fff;
-      border: 1px solid #4c3b82;
-      border-radius: 16px;
-      padding: 20px 14px;
+      border: 2px solid #6d52c7;
+      border-radius: 18px;
+      padding: 26px 16px;
       font: inherit;
       cursor: pointer;
       touch-action: manipulation;
     }
-    .lang-btn:active { background: #2c2052; border-color: #38bdf8; }
-    .lang-btn strong { display: block; font-size: 1.12rem; margin-bottom: 4px; }
-    .lang-btn span { color: #38bdf8; font-size: 0.92rem; }
+    .lang-btn:active { background: #312461; border-color: #38bdf8; }
+    .lang-btn strong { display: block; font-size: 1.28rem; margin-bottom: 6px; }
+    .lang-btn span { color: #38bdf8; font-size: 1rem; font-weight: 600; }
 
     #screenApp { display: none; }
 
@@ -41,99 +42,102 @@
       align-items: center;
       flex-wrap: wrap;
       gap: 10px;
-      padding-bottom: 14px;
-      margin-bottom: 24px;
-      border-bottom: 1px solid rgba(255,255,255,0.14);
+      padding-bottom: 16px;
+      margin-bottom: 26px;
+      border-bottom: 1px solid rgba(255,255,255,0.16);
     }
-    .nav { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-    .brand { font-size: 1.4rem; font-weight: 700; color: #38bdf8; }
+    .nav { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    .brand { font-size: 1.55rem; font-weight: 800; color: #38bdf8; }
 
     button {
       font: inherit;
       cursor: pointer;
       border: none;
-      border-radius: 11px;
-      padding: 9px 15px;
-      font-weight: 600;
+      border-radius: 12px;
+      padding: 11px 18px;
+      font-weight: 700;
       touch-action: manipulation;
     }
     .tab-btn {
-      background: transparent;
+      background: #1a1433;
       color: #f5f3ff;
-      border: 1px solid rgba(255,255,255,0.16);
-      font-size: 0.92rem;
+      border: 1px solid rgba(255,255,255,0.2);
+      font-size: 1rem;
     }
     .tab-btn.active { background: #7c3aed; border-color: #7c3aed; color: #fff; }
     .main-btn {
       background: linear-gradient(90deg, #7c3aed, #0284c7);
       color: #fff;
-      padding: 12px 24px;
+      padding: 13px 26px;
+      font-size: 1.02rem;
     }
     .main-btn:disabled { opacity: 0.6; cursor: not-allowed; }
 
-    h1 { font-size: 2rem; line-height: 1.25; color: #fff; margin-bottom: 10px; }
-    h2 { font-size: 1.25rem; color: #fff; margin-bottom: 10px; }
-    h3 { font-size: 1.08rem; color: #fff; margin-bottom: 4px; }
-    .sub { color: #b8b0d8; margin-bottom: 18px; font-size: 0.98rem; }
+    h1 { font-size: 2.25rem; line-height: 1.25; color: #fff; margin-bottom: 12px; }
+    h2 { font-size: 1.35rem; color: #fff; margin-bottom: 12px; }
+    h3 { font-size: 1.15rem; color: #fff; margin-bottom: 6px; }
+    .sub { color: #c4bce6; margin-bottom: 20px; font-size: 1.04rem; }
 
     .card {
-      background: #17122b;
-      border: 1px solid rgba(255,255,255,0.14);
-      border-radius: 18px;
-      padding: 20px;
-      margin-bottom: 16px;
+      background: #18122e;
+      border: 1px solid rgba(255,255,255,0.16);
+      border-radius: 20px;
+      padding: 22px;
+      margin-bottom: 18px;
     }
-    .field { margin-bottom: 15px; }
-    label { display: block; margin-bottom: 6px; font-weight: 600; font-size: 0.96rem; }
+    .field { margin-bottom: 16px; }
+    label { display: block; margin-bottom: 8px; font-weight: 700; font-size: 1.02rem; }
     input, select, textarea {
       width: 100%;
-      background: #231c40;
+      background: #251d45;
       color: #fff;
-      border: 1px solid rgba(255,255,255,0.16);
-      border-radius: 11px;
-      padding: 12px 13px;
+      border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 12px;
+      padding: 13px 14px;
       font: inherit;
+      font-size: 1rem;
     }
-    textarea { min-height: 82px; resize: vertical; }
-    .hint { color: #b8b0d8; font-size: 0.92rem; margin-bottom: 14px; }
+    textarea { min-height: 88px; resize: vertical; }
+    .hint { color: #c4bce6; font-size: 0.98rem; margin-bottom: 16px; }
     .row-end { display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap; }
 
     .plan {
-      background: #231c40;
-      border: 1px solid rgba(255,255,255,0.14);
-      border-radius: 14px;
-      padding: 15px;
-      margin-bottom: 12px;
+      background: #251d45;
+      border: 1px solid rgba(255,255,255,0.16);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 14px;
     }
-    .price { color: #38bdf8; font-weight: 700; font-size: 1.15rem; margin: 4px 0 8px; }
+    .price { color: #38bdf8; font-weight: 800; font-size: 1.25rem; margin: 6px 0 10px; }
     .wallet-view {
-      margin-top: 8px;
-      padding: 11px 12px;
-      border-radius: 10px;
-      background: #0e0a1d;
+      margin-top: 10px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: #0d091b;
       border: 1px dashed #38bdf8;
       color: #bae6fd;
       font-family: monospace;
       word-break: break-all;
-      font-size: 0.9rem;
+      font-size: 0.95rem;
     }
 
     .alert {
       display: none;
-      margin-top: 12px;
-      padding: 11px 13px;
-      border-radius: 10px;
-      font-size: 0.92rem;
-      background: #231c40;
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-size: 0.96rem;
+      background: #251d45;
     }
     .alert.err { display: block; background: #4c1420; color: #fecdd3; }
     .alert.ok { display: block; background: #123b2c; color: #a7f3d0; }
     .out-box {
       white-space: pre-wrap;
-      background: #231c40;
-      border-radius: 12px;
-      padding: 14px;
+      background: #251d45;
+      border-radius: 14px;
+      padding: 16px;
       margin-top: 10px;
+      font-size: 1rem;
     }
     .tab-panel { display: none; }
     .tab-panel.active-panel { display: block; }
@@ -202,7 +206,7 @@
         <div id="resBox" class="card">
           <h2>النتيجة</h2>
           <div id="resText" class="out-box"></div>
-          <button type="button" class="tab-btn" style="margin-top:10px;" id="copyResBtn">نسخ النص</button>
+          <button type="button" class="tab-btn" style="margin-top:12px;" id="copyResBtn">نسخ النص</button>
         </div>
       </main>
 
@@ -211,7 +215,7 @@
         <div class="field">
           <label for="bInput">عنوان محفظة Binance أو Pay ID</label>
           <input id="bInput" type="text" placeholder="أدخل عنوان محفظة Binance أو Pay ID">
-          <div class="row-end" style="justify-content:flex-start;margin-top:8px;">
+          <div class="row-end" style="justify-content:flex-start;margin-top:10px;">
             <button type="button" class="tab-btn" id="saveBinanceBtn">حفظ العنوان</button>
             <button type="button" class="tab-btn" id="copyBinanceBtn">نسخ العنوان</button>
           </div>
@@ -254,7 +258,7 @@
 
     function enterWithLang(lang) {
       currentLang = lang || "ar";
-      try { localStorage.setItem("medad_lang_v5", currentLang); } catch {}
+      try { localStorage.setItem("medad_lang_v6", currentLang); } catch {}
       document.documentElement.lang = currentLang;
       document.documentElement.dir = currentLang === "ar" ? "rtl" : "ltr";
       screenLang.style.display = "none";
@@ -269,7 +273,12 @@
     }
 
     document.querySelectorAll(".lang-btn").forEach((btn) => {
-      btn.addEventListener("click", () => enterWithLang(btn.getAttribute("data-lang")));
+      const handler = (e) => {
+        e.preventDefault();
+        enterWithLang(btn.getAttribute("data-lang"));
+      };
+      btn.addEventListener("click", handler);
+      btn.addEventListener("touchend", handler, { passive: false });
     });
 
     document.getElementById("btnLangBack").addEventListener("click", backToLang);
@@ -292,7 +301,7 @@
     }
 
     function credKey(email) {
-      return "medad_c5_" + encodeURIComponent(String(email || "guest").trim().toLowerCase() || "guest");
+      return "medad_c6_" + encodeURIComponent(String(email || "guest").trim().toLowerCase() || "guest");
     }
 
     function getCreds(email) {
@@ -314,4 +323,114 @@
     }
 
     function refreshState() {
-      const em = document.getElementBy
+      const em = document.getElementById("fEmail").value.trim();
+      const owner = isOwner(em);
+      const cText = owner ? "تجربة مجانية دائمة (للأبد)" : String(getCreds(em));
+      const pText = owner ? "VIP دائم (خاص بالمالك)" : "Free";
+      const line = em
+        ? `البريد: ${em} | الرصيد: ${cText} | الخطة: ${pText}`
+        : `الرصيد: ${cText} | الخطة: ${pText}`;
+      document.getElementById("fHint").textContent = line;
+      document.getElementById("dInfo").textContent = line;
+    }
+
+    document.getElementById("fEmail").addEventListener("input", refreshState);
+
+    function setAlert(id, text, type) {
+      const el = document.getElementById(id);
+      el.textContent = text;
+      el.className = "alert " + (type || "ok");
+    }
+
+    function loadBinance() {
+      const w = localStorage.getItem("medad_b6") || "";
+      document.getElementById("bInput").value = w;
+      document.getElementById("bView").textContent = w ? `عنوان / Pay ID الخاص بـ Binance: ${w}` : "لم يتم حفظ عنوان Binance بعد.";
+    }
+
+    document.getElementById("saveBinanceBtn").addEventListener("click", () => {
+      const v = document.getElementById("bInput").value.trim();
+      if (!v) return setAlert("payAlert", "أدخل عنوان Binance أولاً.", "err");
+      localStorage.setItem("medad_b6", v);
+      loadBinance();
+      setAlert("payAlert", "تم حفظ عنوان Binance.", "ok");
+    });
+
+    document.getElementById("copyBinanceBtn").addEventListener("click", async () => {
+      const v = (localStorage.getItem("medad_b6") || document.getElementById("bInput").value || "").trim();
+      if (!v) return setAlert("payAlert", "لا يوجد عنوان محفوظ لنسخه.", "err");
+      try {
+        await navigator.clipboard.writeText(v);
+        setAlert("payAlert", "تم نسخ العنوان.", "ok");
+      } catch {
+        setAlert("payAlert", "تعذر النسخ.", "err");
+      }
+    });
+
+    document.querySelectorAll(".pay-action").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const plan = btn.getAttribute("data-plan");
+        const w = localStorage.getItem("medad_b6");
+        setAlert("payAlert", w ? `${plan}: حوّل إلى Binance (${w}).` : `${plan}: أدخل عنوان محفظة Binance بالأعلى أولاً.`, "ok");
+      });
+    });
+
+    document.getElementById("genForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const alertEl = document.getElementById("genAlert");
+      alertEl.className = "alert";
+      alertEl.textContent = "";
+
+      const email = document.getElementById("fEmail").value.trim();
+      const url = document.getElementById("fUrl").value.trim();
+      const notes = document.getElementById("fNotes").value.trim();
+      const format = document.getElementById("fFormat").value;
+      const owner = isOwner(email);
+      const creds = getCreds(email);
+
+      if (!owner && creds <= 0) {
+        return setAlert("genAlert", "انتهت المحاولات المجانية (0).", "err");
+      }
+
+      const btn = document.getElementById("genBtn");
+      btn.disabled = true;
+      btn.textContent = "جاري التوليد...";
+
+      try {
+        const res = await fetch("/api/smart-service", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email, url, notes, format, lang: currentLang, credits: creds })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.content) {
+          return setAlert("genAlert", data.error || "خطأ في التوليد (" + res.status + ")", "err");
+        }
+        if (!owner) {
+          setCreds(email, typeof data.credits === "number" ? data.credits : creds - 1);
+        }
+        document.getElementById("resText").textContent = data.content;
+        document.getElementById("resBox").style.display = "block";
+        setAlert("genAlert", "تم التوليد بنجاح.", "ok");
+      } catch (err) {
+        setAlert("genAlert", "خطأ في الاتصال: " + err.message, "err");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "توليد المحتوى";
+      }
+    });
+
+    document.getElementById("copyResBtn").addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(document.getElementById("resText").textContent || "");
+        setAlert("genAlert", "تم نسخ النص.", "ok");
+      } catch {
+        setAlert("genAlert", "تعذر النسخ.", "err");
+      }
+    });
+
+    loadBinance();
+    refreshState();
+  </script>
+</body>
+</html>
