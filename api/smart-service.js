@@ -1,195 +1,128 @@
-const DEFAULT_CREDITS = 3;
-const CREDIT_COST = 1;
-
-// تخزين مؤقت للرصيد داخل تشغيل الدالة بدون Supabase
-const creditsStore = globalThis.__smartServiceCreditsStore || new Map();
-globalThis.__smartServiceCreditsStore = creditsStore;
-
-// قائمة الموديلات بالترتيب للتبديل التلقائي عند الفشل
-const MODEL_CANDIDATES = [
-  "gemini-2.5-flash",
-  "gemini-2.0-flash",
-  "gemini-1.5-flash"
-];
-
-function getClientKey(req, body) {
-  if (body && body.userId && String(body.userId).trim()) {
-    return `user:${String(body.userId).trim()}`;
-  }
-  const forwarded = req.headers["x-forwarded-for"];
-  const ip = Array.isArray(forwarded)
-    ? forwarded[0]
-    : String(forwarded || req.socket?.remoteAddress || "anonymous").split(",")[0].trim();
-  return `ip:${ip || "anonymous"}`;
-}
-
-function getCurrentCredits(key) {
-  if (!creditsStore.has(key)) {
-    creditsStore.set(key, DEFAULT_CREDITS);
-  }
-  return creditsStore.get(key);
-}
-
-async function callGeminiWithModel({ apiKey, model, systemInstruction, finalPrompt }) {
-  const geminiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
-
-  const response = await fetch(geminiUrl, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json"
-    },
-    body: JSON.stringify({
-      systemInstruction: {
-        parts: [{ text: systemInstruction }]
-      },
-      contents: [
-        {
-          role: "user",
-          parts: [{ text: finalPrompt }]
-        }
-      ],
-      generationConfig: {
-        temperature: 0.7
-      }
-    })
-  });
-
-  const data = await response.json();
-
-  if (!response.ok) {
-    const message = data?.error?.message || "حدث خطأ أثناء الاتصال بـ Gemini API.";
-    const err = new Error(message);
-    err.status = response.status;
-    err.details = data;
-    throw err;
-  }
-
-  const outputText =
-    data?.candidates?.[0]?.content?.parts
-      ?.map((part) => part?.text || "")
-      .join("")
-      .trim() || "";
-
-  if (!outputText) {
-    const err = new Error("لم يتم استلام نص من النموذج.");
-    err.status = 502;
-    err.details = data;
-    throw err;
-  }
-
-  return outputText;
-}
-
 export default async function handler(req, res) {
   res.setHeader("Access-Control-Allow-Origin", "*");
   res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
-  res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization");
+  res.setHeader("Access-Control-Allow-Headers", "Content-Type");
 
   if (req.method === "OPTIONS") {
     return res.status(200).end();
   }
 
   if (req.method !== "POST") {
-    return res.status(405).json({ error: "Method not allowed. Use POST." });
+    return res.status(405).json({ error: "الطريقة غير مسموحة. استخدم POST." });
   }
 
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) {
     return res.status(500).json({
-      error: "GEMINI_API_KEY is missing in Vercel Environment Variables."
+      error: "متغير البيئة GEMINI_API_KEY غير مضبوط في إعدادات Vercel."
     });
   }
 
   try {
     const body = typeof req.body === "string" ? JSON.parse(req.body || "{}") : (req.body || {});
-    const {
-      url = "",
-      prompt = "",
-      serviceType = "content",
-      language = "Arabic",
-      model = ""
-    } = body;
+    const url = (body.url || "").trim();
+    const format = (body.format || "مقال").trim();
+    const currentCredits = Number.isFinite(Number(body.credits)) ? Number(body.credits) : 3;
 
-    const userInput = prompt || url;
-    if (!userInput || !String(userInput).trim()) {
-      return res.status(400).json({
-        error: "يرجى إدخال رابط أو نص أو طلب للتوليد."
-      });
+    if (!url) {
+      return res.status(400).json({ error: "يرجى إدخال رابط يوتيوب أو مقال أولاً." });
     }
 
-    const clientKey = getClientKey(req, body);
-    const currentCredits = getCurrentCredits(clientKey);
-
-    if (currentCredits < CREDIT_COST) {
+    if (currentCredits <= 0) {
       return res.status(402).json({
-        error: "رصيدك غير كافٍ لإتمام التوليد.",
-        remainingCredits: currentCredits
+        error: "انتهت المحاولات المجانية المتاحة (0 نقطة).",
+        credits: 0
       });
     }
 
-    const modelsToTry = Array.from(
-      new Set([
-        ...(model && String(model).trim() ? [String(model).trim()] : []),
-        ...MODEL_CANDIDATES
-      ])
-    );
+    const prompt = [
+      "أنت مساعد تحرير عربي محترف لمنصة (مداد).",
+      `المطلوب: توليد محتوى عربي منظم وجاهز للنشر بصيغة (${format}) بناءً على الرابط التالي: ${url}`,
+      "إذا كان الرابط لصفحة ويب أو فيديو خارجي تعذر فتحه مباشرة، قدم مسودة منظمة ومفيدة مبنية على موضوع الرابط وعنوانه أو سياقه دون اختلاق حقائق مؤكدة كوقائع حتمية، ووضح ذلك بإيجاز.",
+      "اجعل التنسيق واضحاً بعناوين وفقرات مرتبة باللغة العربية."
+    ].join("\n");
 
-    const systemInstruction = `
-أنت مساعد ذكي متخصص في معالجة الروابط والأفكار وتوليد محتوى عالي الجودة ومنظم.
-نوع الخدمة المطلوبة: ${serviceType}
-اللغة المطلوبة: ${language}
-قدّم إجابة واضحة، عملية، ومباشرة دون حشو غير ضروري.
-إذا تم إرسال رابط فقط، لخّص الفكرة المحتملة المرتبطة به واستخرج النقاط الرئيسية والأفكار القابلة للتنفيذ بأسلوب منظم.
-`.trim();
+    const preferredModels = ["gemini-2.5-flash", "gemini-2.5-pro", "gemini-2.0-flash"];
+    const candidateModels = [...preferredModels];
 
-    const finalPrompt = url && prompt
-      ? `الرابط: ${url}\n\nالمطلوب:\n${prompt}`
-      : url
-      ? `الرابط أو المدخل: ${url}\n\nقم بتحليله وتوليد محتوى مفيد ومنظم بناءً عليه.`
-      : String(prompt);
+    try {
+      const listUrl = `https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`;
+      const listRes = await fetch(listUrl);
+      if (listRes.ok) {
+        const listData = await listRes.json();
+        const available = (listData?.models || [])
+          .filter((m) => Array.isArray(m?.supportedGenerationMethods) && m.supportedGenerationMethods.includes("generateContent"))
+          .map((m) => String(m?.name || "").replace(/^models\//, ""))
+          .filter((name) => name && name.includes("gemini"));
 
-    let outputText = "";
+        for (const name of available) {
+          if (!candidateModels.includes(name)) {
+            candidateModels.push(name);
+          }
+        }
+      }
+    } catch {
+      // في حال تعذر جلب قائمة الموديلات نستمر بالقائمة الافتراضية
+    }
+
+    let generatedText = "";
     let usedModel = "";
-    let lastError = null;
+    let lastError = "تعذر الاتصال بنموذج التوليد حالياً.";
 
-    for (const candidateModel of modelsToTry) {
+    for (const model of candidateModels) {
       try {
-        outputText = await callGeminiWithModel({
-          apiKey,
-          model: candidateModel,
-          systemInstruction,
-          finalPrompt
+        const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+        const response = await fetch(endpoint, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: prompt }] }]
+          })
         });
-        usedModel = candidateModel;
-        break;
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          lastError = data?.error?.message || `فشل النموذج ${model} (${response.status})`;
+          continue;
+        }
+
+        const text =
+          data?.candidates?.[0]?.content?.parts
+            ?.map((part) => part?.text || "")
+            .join("")
+            .trim() || "";
+
+        if (text) {
+          generatedText = text;
+          usedModel = model;
+          break;
+        } else {
+          lastError = `لم يُرجع النموذج ${model} نصاً.`;
+        }
       } catch (err) {
-        lastError = err;
+        lastError = err?.message || `خطأ أثناء استدعاء ${model}`;
       }
     }
 
-    if (!outputText) {
-      return res.status(lastError?.status || 502).json({
-        error: lastError?.message || "تعذر التوليد من جميع الموديلات المتاحة.",
-        triedModels: modelsToTry,
-        remainingCredits: currentCredits
+    if (!generatedText) {
+      return res.status(502).json({
+        error: `تعذر توليد المحتوى حالياً: ${lastError}`,
+        credits: currentCredits
       });
     }
 
-    // خصم الرصيد تلقائياً بعد نجاح التوليد فقط
-    const remainingCredits = Math.max(0, currentCredits - CREDIT_COST);
-    creditsStore.set(clientKey, remainingCredits);
+    const remainingCredits = Math.max(0, currentCredits - 1);
 
     return res.status(200).json({
       ok: true,
-      result: outputText,
-      text: outputText,
-      modelUsed: usedModel,
-      deductedCredits: CREDIT_COST,
-      remainingCredits
+      content: generatedText,
+      model: usedModel,
+      credits: remainingCredits
     });
-  } catch (err) {
+  } catch (error) {
     return res.status(500).json({
-      error: err?.message || "خطأ غير متوقع في الخادم."
+      error: error?.message || "حدث خطأ غير متوقع في الخادم."
     });
   }
 }
