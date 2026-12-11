@@ -52,4 +52,439 @@
       font-weight: 600;
     }
     .tab-btn { background: #111827; color: #e2e8f0; border: 1px solid #334155; font-size: 0.9rem; }
-    .tab-btn.active { background: #f59e0b; color: #090d18; border-color: #f59
+    .tab-btn.active { background: #f59e0b; color: #090d18; border-color: #f59e0b; }
+    .ghost-btn { background: #1e293b; color: #f8fafc; border: 1px solid #334155; font-size: 0.9rem; }
+    .main-btn { background: #f59e0b; color: #090d18; padding: 11px 22px; font-weight: 700; }
+    .main-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    h1 { font-size: 1.85rem; line-height: 1.25; color: #fff; margin-bottom: 8px; }
+    h2 { font-size: 1.2rem; color: #fff; margin-bottom: 10px; }
+    h3 { font-size: 1rem; color: #fff; margin-bottom: 4px; }
+    .sub { color: #94a3b8; margin-bottom: 18px; font-size: 0.95rem; }
+    .card {
+      background: #111827;
+      border: 1px solid #1e293b;
+      border-radius: 16px;
+      padding: 18px;
+      margin-bottom: 14px;
+    }
+    .field { margin-bottom: 14px; }
+    label { display: block; margin-bottom: 6px; font-weight: 600; font-size: 0.94rem; }
+    input, select, textarea {
+      width: 100%;
+      background: #0b1120;
+      color: #fff;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 11px 12px;
+      font: inherit;
+    }
+    textarea { min-height: 76px; resize: vertical; }
+    .hint { color: #94a3b8; font-size: 0.9rem; margin-bottom: 10px; }
+    .row-end { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+    .row-start { display: flex; justify-content: flex-start; gap: 8px; flex-wrap: wrap; }
+    .plan-item {
+      background: #0b1120;
+      border: 1px solid #263248;
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+    .wallet-box {
+      margin-top: 8px;
+      padding: 10px;
+      border-radius: 8px;
+      background: #090d18;
+      border: 1px dashed #f59e0b;
+      color: #fde68a;
+      font-family: monospace;
+      word-break: break-all;
+      font-size: 0.88rem;
+    }
+    .alert { display: none; margin-top: 12px; padding: 10px 12px; border-radius: 10px; font-size: 0.9rem; }
+    .alert.err { display: block; background: #450a0a; color: #fecaca; border: 1px solid #991b1b; }
+    .alert.ok { display: block; background: #064e3b; color: #a7f3d0; border: 1px solid #047857; }
+    .out-box {
+      white-space: pre-wrap;
+      background: #0b1120;
+      border: 1px solid #263248;
+      border-radius: 12px;
+      padding: 14px;
+      margin-top: 8px;
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active-panel { display: block; }
+    #resBox { display: none; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <section id="screenLang">
+      <div class="lang-title">اختر لغتك</div>
+      <div class="lang-sub">Choose your language • Choisissez • Elige</div>
+      <div class="lang-grid">
+        <button type="button" class="lang-btn" data-lang="ar"><strong>العربية</strong><span>أهلاً بك</span></button>
+        <button type="button" class="lang-btn" data-lang="en"><strong>English</strong><span>Welcome</span></button>
+        <button type="button" class="lang-btn" data-lang="fr"><strong>Français</strong><span>Bienvenue</span></button>
+        <button type="button" class="lang-btn" data-lang="es"><strong>Español</strong><span>Bienvenido</span></button>
+      </div>
+    </section>
+
+    <div id="screenApp">
+      <header>
+        <div class="nav">
+          <button type="button" class="tab-btn active" data-t="home">الرئيسية</button>
+          <button type="button" class="tab-btn" data-t="plans">الباقات والدفع</button>
+          <button type="button" class="tab-btn" data-t="dash">لوحة التحكم</button>
+        </div>
+        <div class="nav">
+          <button type="button" class="tab-btn" id="btnLangBack">اللغة</button>
+          <span class="brand">مداد</span>
+        </div>
+      </header>
+
+      <main id="t-home" class="tab-panel active-panel">
+        <h1>فيديو واحد، أربعة أشكال من المحتوى</h1>
+        <p class="sub">الصق رابط يوتيوب أو مقال واختر الصيغة التي تريد نشرها.</p>
+
+        <form id="genForm" class="card">
+          <div class="field">
+            <label for="fEmail">البريد الإلكتروني</label>
+            <input id="fEmail" type="email" placeholder="you@example.com" required>
+          </div>
+          <div class="field">
+            <label for="fUrl">رابط الفيديو أو المقال</label>
+            <input id="fUrl" type="url" placeholder="https://..." required>
+          </div>
+          <div class="field">
+            <label for="fNotes">معلومات حقيقية من المصدر (اختياري)</label>
+            <textarea id="fNotes" placeholder="أدخل نصاً أو نقاطاً حقيقية من المصدر إذا لم تظهر بالكامل..."></textarea>
+          </div>
+          <div class="field">
+            <label for="fFormat">الصيغة</label>
+            <select id="fFormat">
+              <option value="مقال">مقال</option>
+              <option value="ملخص نقاط">ملخص نقاط</option>
+              <option value="منشور سوشيال ميديا">منشور سوشيال ميديا</option>
+              <option value="سكربت فيديو">سكربت فيديو</option>
+            </select>
+          </div>
+          <p id="fHint" class="hint">أدخل بريدك لعرض رصيدك وخطتك.</p>
+          <div class="row-start">
+            <button type="button" class="ghost-btn" id="resetBtn">إعادة ضبط النقاط (3)</button>
+          </div>
+          <div class="row-end">
+            <button type="submit" id="genBtn" class="main-btn">توليد المحتوى</button>
+          </div>
+          <div id="genAlert" class="alert"></div>
+        </form>
+
+        <div id="resBox" class="card">
+          <h2>النتيجة</h2>
+          <div id="resText" class="out-box"></div>
+          <button type="button" class="tab-btn" style="margin-top:10px;" id="copyResBtn">نسخ النص</button>
+        </div>
+      </main>
+
+      <section id="t-plans" class="card tab-panel">
+        <h2>الباقات والدفع</h2>
+        <div id="plansList"></div>
+        <div class="plan-item">
+          <h3>طرق الدفع عبر Binance</h3>
+          <p class="hint" id="payMethodsView" style="margin-bottom:6px;">Binance (محفظة / Pay ID) — تحويل مباشر</p>
+          <div id="bView" class="wallet-box">لم يتم حفظ عنوان Binance بعد.</div>
+          <div class="row-start" style="margin-top:10px;">
+            <button type="button" class="ghost-btn" id="copyBinanceBtn">نسخ عنوان Binance</button>
+            <button type="button" class="ghost-btn" id="goDashEditBtn">تعديل الباقات والدفع</button>
+          </div>
+        </div>
+        <div id="payAlert" class="alert"></div>
+      </section>
+
+      <section id="t-dash" class="card tab-panel">
+        <h2>لوحة التحكم</h2>
+        <p id="dInfo" class="hint">أدخل بريدك لعرض رصيدك وخطتك.</p>
+        <div class="plan-item">
+          <h3>تعديل الباقات وطرق الدفع</h3>
+          <div class="field">
+            <label for="editPlan1">الباقة الأولى</label>
+            <input id="editPlan1" type="text">
+          </div>
+          <div class="field">
+            <label for="editPlan2">الباقة الثانية</label>
+            <input id="editPlan2" type="text">
+          </div>
+          <div class="field">
+            <label for="editPlan3">الباقة الثالثة</label>
+            <input id="editPlan3" type="text">
+          </div>
+          <div class="field">
+            <label for="editMethods">طرق الدفع</label>
+            <input id="editMethods" type="text">
+          </div>
+          <div class="field">
+            <label for="bInput">عنوان محفظة Binance أو Pay ID</label>
+            <input id="bInput" type="text">
+          </div>
+          <div class="row-start">
+            <button type="button" class="main-btn" id="saveSettingsBtn">حفظ التعديلات</button>
+            <button type="button" class="ghost-btn" id="resetSettingsBtn">استعادة الافتراضي</button>
+          </div>
+        </div>
+        <p class="hint" style="margin-bottom:0;">التجربة المجانية الدائمة مفعّلة حصرياً لبريد <strong>shhabbdalnasr6@gmail.com</strong> فقط.</p>
+        <div id="dashAlert" class="alert"></div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const OWNER = "shhabbdalnasr6@gmail.com";
+      const DEFAULT_SETTINGS = {
+        plan1: "الباقة المجانية (Free) — 0$ (3 محاولات مجانية)",
+        plan2: "باقة صناع المحتوى — 9$ / شهرياً عبر Binance",
+        plan3: "الباقة المفتوحة — 19$ / شهرياً عبر Binance",
+        methods: "Binance (محفظة USDT / Pay ID)",
+        wallet: ""
+      };
+
+      const memStore = {};
+      function readStore(k) {
+        try {
+          if (window.localStorage) return window.localStorage.getItem(k);
+        } catch (_) {}
+        return Object.prototype.hasOwnProperty.call(memStore, k) ? memStore[k] : null;
+      }
+      function writeStore(k, v) {
+        memStore[k] = String(v);
+        try {
+          if (window.localStorage) window.localStorage.setItem(k, String(v));
+        } catch (_) {}
+      }
+
+      const screenLang = document.getElementById("screenLang");
+      const screenApp = document.getElementById("screenApp");
+      let currentLang = "ar";
+
+      function enterWithLang(lang) {
+        currentLang = lang || "ar";
+        writeStore("medad_lang_safe", currentLang);
+        document.documentElement.lang = currentLang;
+        document.documentElement.dir = currentLang === "ar" ? "rtl" : "ltr";
+        screenLang.style.display = "none";
+        screenApp.style.display = "block";
+        try { window.scrollTo(0, 0); } catch (_) {}
+      }
+
+      function backToLang() {
+        screenApp.style.display = "none";
+        screenLang.style.display = "block";
+        try { window.scrollTo(0, 0); } catch (_) {}
+      }
+
+      document.querySelectorAll(".lang-btn").forEach((btn) => {
+        btn.addEventListener("click", () => enterWithLang(btn.getAttribute("data-lang")));
+      });
+      document.getElementById("btnLangBack").addEventListener("click", backToLang);
+
+      function openTab(name) {
+        document.querySelectorAll(".tab-btn[data-t]").forEach((b) => {
+          b.classList.toggle("active", b.getAttribute("data-t") === name);
+        });
+        document.querySelectorAll(".tab-panel").forEach((panel) => {
+          panel.classList.toggle("active-panel", panel.id === "t-" + name);
+        });
+      }
+
+      document.querySelectorAll(".tab-btn[data-t]").forEach((b) => {
+        b.addEventListener("click", () => openTab(b.getAttribute("data-t")));
+      });
+      document.getElementById("goDashEditBtn").addEventListener("click", () => openTab("dash"));
+
+      function getSettings() {
+        try {
+          const raw = readStore("medad_settings_safe");
+          return raw ? Object.assign({}, DEFAULT_SETTINGS, JSON.parse(raw)) : Object.assign({}, DEFAULT_SETTINGS);
+        } catch (_) {
+          return Object.assign({}, DEFAULT_SETTINGS);
+        }
+      }
+
+      function saveSettingsObject(obj) {
+        writeStore("medad_settings_safe", JSON.stringify(obj));
+        renderSettings();
+      }
+
+      function setAlert(id, text, type) {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.textContent = text;
+        el.className = "alert " + (type || "ok");
+      }
+
+      function renderSettings() {
+        const s = getSettings();
+        document.getElementById("editPlan1").value = s.plan1;
+        document.getElementById("editPlan2").value = s.plan2;
+        document.getElementById("editPlan3").value = s.plan3;
+        document.getElementById("editMethods").value = s.methods;
+        document.getElementById("bInput").value = s.wallet;
+        document.getElementById("payMethodsView").textContent = "طرق الدفع: " + (s.methods || "Binance");
+        document.getElementById("bView").textContent = s.wallet
+          ? "عنوان / Pay ID الخاص بـ Binance: " + s.wallet
+          : "لم يتم حفظ عنوان Binance بعد.";
+
+        const listEl = document.getElementById("plansList");
+        listEl.innerHTML = "";
+        [s.plan1, s.plan2, s.plan3].filter(Boolean).forEach((pText, idx) => {
+          const box = document.createElement("div");
+          box.className = "plan-item";
+          const title = document.createElement("h3");
+          title.textContent = pText;
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = idx === 0 ? "ghost-btn" : "main-btn";
+          btn.style.marginTop = "8px";
+          btn.textContent = "اختيار الباقة والدفع";
+          btn.addEventListener("click", () => {
+            const w = getSettings().wallet;
+            setAlert("payAlert", w ? pText + " — التحويل إلى Binance: " + w : pText + " — أضف عنوان Binance في لوحة التحكم.", "ok");
+          });
+          box.appendChild(title);
+          box.appendChild(btn);
+          listEl.appendChild(box);
+        });
+      }
+
+      document.getElementById("saveSettingsBtn").addEventListener("click", () => {
+        saveSettingsObject({
+          plan1: document.getElementById("editPlan1").value.trim() || DEFAULT_SETTINGS.plan1,
+          plan2: document.getElementById("editPlan2").value.trim() || DEFAULT_SETTINGS.plan2,
+          plan3: document.getElementById("editPlan3").value.trim() || DEFAULT_SETTINGS.plan3,
+          methods: document.getElementById("editMethods").value.trim() || DEFAULT_SETTINGS.methods,
+          wallet: document.getElementById("bInput").value.trim()
+        });
+        setAlert("dashAlert", "تم حفظ الباقات وطرق الدفع.", "ok");
+      });
+
+      document.getElementById("resetSettingsBtn").addEventListener("click", () => {
+        saveSettingsObject(Object.assign({}, DEFAULT_SETTINGS));
+        setAlert("dashAlert", "تمت استعادة الإعدادات الافتراضية.", "ok");
+      });
+
+      document.getElementById("copyBinanceBtn").addEventListener("click", async () => {
+        const w = (getSettings().wallet || "").trim();
+        if (!w) return setAlert("payAlert", "لا يوجد عنوان Binance محفوظ لنسخه.", "err");
+        try {
+          await navigator.clipboard.writeText(w);
+          setAlert("payAlert", "تم نسخ عنوان Binance.", "ok");
+        } catch (_) {
+          setAlert("payAlert", "تعذر النسخ.", "err");
+        }
+      });
+
+      function isOwner(email) {
+        return String(email || "").trim().toLowerCase() === OWNER.toLowerCase();
+      }
+
+      function credKey(email) {
+        return "medad_c_safe_" + encodeURIComponent(String(email || "guest").trim().toLowerCase() || "guest");
+      }
+
+      function getCreds(email) {
+        if (isOwner(email)) return 999999;
+        const k = credKey(email);
+        const raw = readStore(k);
+        if (raw === null) {
+          writeStore(k, "3");
+          return 3;
+        }
+        const n = Number(raw);
+        return Number.isFinite(n) && n >= 0 ? Math.floor(n) : 3;
+      }
+
+      function setCreds(email, val) {
+        if (isOwner(email)) return;
+        writeStore(credKey(email), String(Math.max(0, Math.floor(Number(val) || 0))));
+        refreshState();
+      }
+
+      function refreshState() {
+        const em = document.getElementById("fEmail").value.trim();
+        const owner = isOwner(em);
+        const cText = owner ? "دائم (للأبد)" : String(getCreds(em));
+        const pText = owner ? "VIP دائم (خاص بالمالك)" : "Free";
+        const line = em ? "البريد: " + em + " | المحاولات المتبقية: " + cText + " | الخطة: " + pText : "أدخل بريدك لعرض رصيدك وخطتك.";
+        document.getElementById("fHint").textContent = line;
+        document.getElementById("dInfo").textContent = line;
+      }
+
+      document.getElementById("fEmail").addEventListener("input", refreshState);
+      document.getElementById("resetBtn").addEventListener("click", () => {
+        const em = document.getElementById("fEmail").value.trim();
+        if (isOwner(em)) {
+          refreshState();
+          return setAlert("genAlert", "بريد المالك يملك تجربة مجانية دائمة بالفعل.", "ok");
+        }
+        setCreds(em, 3);
+        setAlert("genAlert", "تمت إعادة ضبط الرصيد إلى 3 نقاط.", "ok");
+      });
+
+      document.getElementById("genForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const email = document.getElementById("fEmail").value.trim();
+        const url = document.getElementById("fUrl").value.trim();
+        const notes = document.getElementById("fNotes").value.trim();
+        const format = document.getElementById("fFormat").value;
+        const owner = isOwner(email);
+        const creds = getCreds(email);
+
+        if (!owner && creds <= 0) return setAlert("genAlert", "انتهت المحاولات المجانية (0).", "err");
+
+        const btn = document.getElementById("genBtn");
+        btn.disabled = true;
+        btn.textContent = "جاري التوليد...";
+
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 16000);
+
+        try {
+          const res = await fetch("/api/smart-service", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            signal: controller.signal,
+            body: JSON.stringify({ email, url, notes, format, lang: currentLang, credits: creds })
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok || !data.content) {
+            return setAlert("genAlert", data.error || "تعذر التوليد (" + res.status + ")", "err");
+          }
+          if (!owner) setCreds(email, typeof data.credits === "number" ? data.credits : creds - 1);
+          document.getElementById("resText").textContent = data.content;
+          document.getElementById("resBox").style.display = "block";
+          setAlert("genAlert", "تم التوليد بنجاح.", "ok");
+        } catch (err) {
+          setAlert("genAlert", err && err.name === "AbortError" ? "استغرق الخادم وقتاً أطول، أعد المحاولة." : "خطأ في الاتصال: " + (err && err.message ? err.message : ""), "err");
+        } finally {
+          clearTimeout(timeoutId);
+          btn.disabled = false;
+          btn.textContent = "توليد المحتوى";
+        }
+      });
+
+      document.getElementById("copyResBtn").addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(document.getElementById("resText").textContent || "");
+          setAlert("genAlert", "تم نسخ النص.", "ok");
+        } catch (_) {
+          setAlert("genAlert", "تعذر النسخ.", "err");
+        }
+      });
+
+      try {
+        renderSettings();
+        refreshState();
+      } catch (_) {}
+    })();
+  </script>
+</body>
+</html>
