@@ -4,233 +4,246 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>مداد | فيديو واحد، أربعة أشكال من المحتوى</title>
-  <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@500;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet">
   <style>
-    :root {
-      --bg: #0e0b1a;
-      --bg-glow: #221744;
-      --card: #18132b;
-      --field: #241d3f;
-      --text: #f5f3ff;
-      --muted: #b4add0;
-      --accent: #7c5cff;
-      --accent-hover: #6947f5;
-      --border: rgba(255, 255, 255, 0.12);
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    [hidden] {
-      display: none !important;
-    }
-
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    [hidden] { display: none !important; }
     body {
-      font: 16px/1.7 "IBM Plex Sans Arabic", sans-serif;
-      background: radial-gradient(circle at 50% 0%, var(--bg-glow) 0%, var(--bg) 62%);
-      color: var(--text);
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #120e24;
+      color: #f5f3ff;
       min-height: 100vh;
-    }
-
-    .wrap {
-      max-width: 640px;
-      margin: 0 auto;
-      padding: 18px 16px 56px;
-    }
-
-    .topbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 30px;
-      padding-bottom: 14px;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .nav-group {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .brand-group {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-shrink: 0;
-    }
-
-    .logo {
-      font-family: "Alexandria", sans-serif;
-      font-size: 1.45rem;
-      font-weight: 700;
-      color: #ffffff;
-    }
-
-    .nav-btn {
-      background: transparent;
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 7px 14px;
-      font: inherit;
-      font-size: 0.9rem;
-      font-weight: 500;
-      cursor: pointer;
-    }
-
-    .nav-btn.active {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #ffffff;
-    }
-
-    .globe-btn {
-      width: 38px;
-      height: 38px;
-      border-radius: 50%;
-      background: var(--card);
-      border: 1px solid var(--border);
-      color: var(--text);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 1rem;
-      cursor: pointer;
-    }
-
-    .hero {
-      margin-bottom: 24px;
-    }
-
-    h1 {
-      font-family: "Alexandria", sans-serif;
-      font-size: clamp(1.9rem, 6vw, 2.85rem);
-      line-height: 1.24;
-      font-weight: 700;
-      margin-bottom: 12px;
-      color: #ffffff;
-    }
-
-    .subtitle {
-      color: var(--muted);
-      font-size: 1.02rem;
       line-height: 1.7;
     }
-
+    .wrap { max-width: 640px; margin: 0 auto; padding: 18px 16px 48px; }
+    header {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 8px; flex-wrap: wrap; margin-bottom: 24px; padding-bottom: 12px;
+      border-bottom: 1px solid rgba(255,255,255,0.12);
+    }
+    .nav { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .logo { font-size: 1.35rem; font-weight: 700; color: #fff; }
+    button {
+      font: inherit; cursor: pointer; border: none; border-radius: 10px;
+      padding: 8px 14px; font-weight: 600;
+    }
+    .nav-btn {
+      background: transparent; color: #f5f3ff;
+      border: 1px solid rgba(255,255,255,0.14); font-size: 0.9rem;
+    }
+    .nav-btn.active { background: #7c5cff; border-color: #7c5cff; color: #fff; }
+    .primary { background: #7c5cff; color: #fff; padding: 11px 22px; }
+    .primary:disabled { opacity: 0.6; cursor: not-allowed; }
+    h1 { font-size: 1.9rem; line-height: 1.25; margin-bottom: 10px; color: #fff; }
+    .sub { color: #b8b1d4; margin-bottom: 20px; }
     .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 22px;
-      padding: 22px 18px;
-      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.35);
+      background: #1b1633; border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 18px; padding: 18px; margin-bottom: 16px;
     }
-
-    .field {
-      margin-bottom: 18px;
+    .field { margin-bottom: 14px; }
+    label { display: block; margin-bottom: 6px; font-weight: 600; font-size: 0.95rem; }
+    input, select {
+      width: 100%; background: #262045; color: #fff;
+      border: 1px solid rgba(255,255,255,0.14); border-radius: 10px;
+      padding: 11px 12px; font: inherit;
     }
-
-    label {
-      display: block;
-      margin-bottom: 8px;
-      font-weight: 600;
-      font-size: 0.98rem;
-      color: var(--text);
-    }
-
-    input,
-    select {
-      width: 100%;
-      background: var(--field);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 13px 14px;
-      font: inherit;
-      font-size: 0.98rem;
-    }
-
-    input::placeholder {
-      color: #8f87b0;
-    }
-
-    input:focus,
-    select:focus {
-      outline: none;
-      border-color: var(--accent);
-    }
-
-    .account-note {
-      margin-top: -8px;
-      margin-bottom: 18px;
-      color: var(--muted);
-      font-size: 0.9rem;
-    }
-
-    .submit-wrap {
-      display: flex;
-      justify-content: flex-end;
-    }
-
-    .primary-btn {
-      background: var(--accent);
-      color: #ffffff;
-      border: none;
-      border-radius: 12px;
-      padding: 12px 24px;
-      font: inherit;
-      font-weight: 600;
-      font-size: 0.98rem;
-      cursor: pointer;
-    }
-
-    .primary-btn:hover:not(:disabled) {
-      background: var(--accent-hover);
-    }
-
-    .primary-btn:disabled {
-      opacity: 0.65;
-      cursor: not-allowed;
-    }
-
+    .hint { color: #b8b1d4; font-size: 0.9rem; margin-bottom: 14px; }
+    .actions { display: flex; justify-content: flex-end; }
     .msg {
-      margin-top: 14px;
-      padding: 12px 14px;
-      border-radius: 12px;
-      font-size: 0.92rem;
-      border: 1px solid var(--border);
-      background: var(--field);
+      margin-top: 12px; padding: 10px 12px; border-radius: 10px;
+      font-size: 0.9rem; background: #262045;
+    }
+    .msg.err { background: #4a1520; color: #ffb3c1; }
+    .msg.ok { background: #133b2e; color: #86efac; }
+    .out {
+      white-space: pre-wrap; background: #262045; padding: 14px;
+      border-radius: 12px; margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="nav">
+        <button type="button" class="nav-btn active" data-tab="home">الرئيسية</button>
+        <button type="button" class="nav-btn" data-tab="plans">الباقات والدفع</button>
+        <button type="button" class="nav-btn" data-tab="dash">لوحة التحكم</button>
+      </div>
+      <div class="logo">مداد</div>
+    </header>
+
+    <main id="tab-home">
+      <h1>فيديو واحد، أربعة أشكال من المحتوى</h1>
+      <p class="sub">الصق رابط يوتيوب أو مقال واختر الصيغة التي تريد نشرها.</p>
+
+      <form id="form" class="card">
+        <div class="field">
+          <label for="email">البريد الإلكتروني</label>
+          <input id="email" type="email" placeholder="you@example.com" required>
+        </div>
+        <div class="field">
+          <label for="url">رابط الفيديو أو المقال</label>
+          <input id="url" type="url" placeholder="https://..." required>
+        </div>
+        <div class="field">
+          <label for="format">الصيغة</label>
+          <select id="format">
+            <option value="مقال">مقال</option>
+            <option value="ملخص نقاط">ملخص نقاط</option>
+            <option value="منشور سوشيال ميديا">منشور سوشيال ميديا</option>
+            <option value="سكربت فيديو">سكربت فيديو</option>
+          </select>
+        </div>
+        <p id="hint" class="hint">أدخل بريدك لعرض رصيدك وخطتك.</p>
+        <div class="actions">
+          <button type="submit" id="btn" class="primary">توليد المحتوى</button>
+        </div>
+        <div id="msg" class="msg" hidden></div>
+      </form>
+
+      <div id="resCard" class="card" hidden>
+        <h2>المحتوى المولّد</h2>
+        <div id="out" class="out"></div>
+        <button type="button" id="copyBtn" class="nav-btn" style="margin-top:10px;">نسخ النص</button>
+      </div>
+    </main>
+
+    <section id="tab-plans" class="card" hidden>
+      <h2>الباقات والدفع</h2>
+      <p class="sub" style="margin-bottom:0;">تبدأ التجربة بـ 3 محاولات، ويتم خصم نقطة واحدة عند التوليد العادي.</p>
+    </section>
+
+    <section id="tab-dash" class="card" hidden>
+      <h2>لوحة التحكم</h2>
+      <p id="dashInfo" class="hint">الرصيد: 3 | الخطة: Free</p>
+      <button type="button" id="permBtn" class="primary">التجربة المجانية الدائمة</button>
+      <div id="dashMsg" class="msg" hidden></div>
+    </section>
+  </div>
+
+  <script>
+    const K_CRED = "medad_cred_final";
+    const K_PERM = "medad_perm_final";
+    const emailEl = document.getElementById("email");
+    const urlEl = document.getElementById("url");
+    const fmtEl = document.getElementById("format");
+    const hintEl = document.getElementById("hint");
+    const dashInfoEl = document.getElementById("dashInfo");
+    const permBtn = document.getElementById("permBtn");
+    const dashMsgEl = document.getElementById("dashMsg");
+    const formEl = document.getElementById("form");
+    const btnEl = document.getElementById("btn");
+    const msgEl = document.getElementById("msg");
+    const resCardEl = document.getElementById("resCard");
+    const outEl = document.getElementById("out");
+    const copyBtn = document.getElementById("copyBtn");
+
+    function isPerm() {
+      return localStorage.getItem(K_PERM) === "1";
+    }
+    function setPerm(v) {
+      localStorage.setItem(K_PERM, v ? "1" : "0");
+      syncUI();
+    }
+    function getCred() {
+      if (isPerm()) return 999;
+      const raw = localStorage.getItem(K_CRED);
+      if (raw === null) {
+        localStorage.setItem(K_CRED, "3");
+        return 3;
+      }
+      const n = Number(raw);
+      return Number.isFinite(n) && n >= 0 ? Math.floor(n) : 3;
+    }
+    function setCred(n) {
+      localStorage.setItem(K_CRED, String(Math.max(0, Math.floor(Number(n) || 0))));
+      syncUI();
+    }
+    function syncUI() {
+      const perm = isPerm();
+      const cred = perm ? "غير محدود (دائم)" : String(getCred());
+      const plan = perm ? "التجربة المجانية الدائمة" : "Free";
+      const em = emailEl.value.trim();
+      hintEl.textContent = em
+        ? `البريد: ${em} | الرصيد: ${cred} | الخطة: ${plan}`
+        : `أدخل بريدك لعرض رصيدك وخطتك. (${cred} | ${plan})`;
+      dashInfoEl.textContent = `الرصيد: ${cred} | الخطة: ${plan}`;
+      permBtn.textContent = perm ? "التجربة المجانية الدائمة مفعّلة ✓" : "التجربة المجانية الدائمة";
+    }
+    function showMsg(el, text, type) {
+      el.textContent = text;
+      el.className = "msg " + (type || "");
+      el.hidden = false;
     }
 
-    .msg.err {
-      border-color: rgba(248, 113, 113, 0.5);
-      color: #fca5a5;
-      background: rgba(127, 29, 29, 0.35);
-    }
+    syncUI();
+    emailEl.addEventListener("input", syncUI);
 
-    .msg.ok {
-      border-color: rgba(52, 211, 153, 0.5);
-      color: #6ee7b7;
-      background: rgba(6, 78, 59, 0.35);
-    }
+    permBtn.addEventListener("click", () => {
+      setPerm(true);
+      showMsg(dashMsgEl, "تم تفعيل التجربة المجانية الدائمة.", "ok");
+    });
 
-    .result-card {
-      margin-top: 18px;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 22px;
-      padding: 20px 18px;
-    }
+    document.querySelectorAll(".nav-btn[data-tab]").forEach((b) => {
+      b.addEventListener("click", () => {
+        document.querySelectorAll(".nav-btn[data-tab]").forEach((x) => x.classList.remove("active"));
+        b.classList.add("active");
+        const t = b.dataset.tab;
+        document.getElementById("tab-home").hidden = t !== "home";
+        document.getElementById("tab-plans").hidden = t !== "plans";
+        document.getElementById("tab-dash").hidden = t !== "dash";
+      });
+    });
 
-    .result-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
-      margin-
+    formEl.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      msgEl.hidden = true;
+      const perm = isPerm();
+      const cred = getCred();
+      if (!perm && cred <= 0) {
+        showMsg(msgEl, "انتهت المحاولات (0).", "err");
+        return;
+      }
+      btnEl.disabled = true;
+      btnEl.textContent = "جاري التوليد...";
+      try {
+        const r = await fetch("/api/smart-service", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            email: emailEl.value.trim(),
+            url: urlEl.value.trim(),
+            format: fmtEl.value,
+            credits: cred,
+            permanentTrial: perm
+          })
+        });
+        const d = await r.json().catch(() => ({}));
+        if (!r.ok || !d.content) {
+          showMsg(msgEl, d.error || "خطأ في التوليد (" + r.status + ")", "err");
+          return;
+        }
+        if (!perm) {
+          setCred(typeof d.credits === "number" ? d.credits : cred - 1);
+        }
+        outEl.textContent = d.content;
+        resCardEl.hidden = false;
+        showMsg(msgEl, "تم التوليد بنجاح.", "ok");
+      } catch (err) {
+        showMsg(msgEl, "خطأ في الاتصال: " + err.message, "err");
+      } finally {
+        btnEl.disabled = false;
+        btnEl.textContent = "توليد المحتوى";
+      }
+    });
+
+    copyBtn.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(outEl.textContent || "");
+        showMsg(msgEl, "تم النسخ.", "ok");
+      } catch {
+        showMsg(msgEl, "تعذر النسخ.", "err");
+      }
+    });
+  </script>
+</body>
+</html>
