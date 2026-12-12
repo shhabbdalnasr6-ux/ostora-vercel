@@ -1,49 +1,69 @@
-import crypto from 'crypto';
+const OWNER_EMAIL = 'shhabbdalnasr6@gmail.com';
+const FREE_LIMIT_PER_IP = 3;
+const WINDOW_MS = 24 * 60 * 60 * 1000; // 24 ساعة
 
-const LOCKED_COOKIE = 'medad_locked_email';
+const ipStore = globalThis.__medadIpStore || new Map();
+globalThis.__medadIpStore = ipStore;
 
-function signValue(value, secret) {
-  const sig = crypto.createHmac('sha256', secret).update(value).digest('hex');
-  return `${Buffer.from(value).toString('base64url')}.${sig}`;
-}
-
-function readSignedValue(cookieVal, secret) {
-  if (!cookieVal || !cookieVal.includes('.')) return null;
-  const [b64, sig] = cookieVal.split('.');
-  const value = Buffer.from(b64, 'base64url').toString('utf8');
-  const expected = crypto.createHmac('sha256', secret).update(value).digest('hex');
-  try {
-    return crypto.timingSafeEqual(Buffer.from(sig), Buffer.from(expected)) ? value : null;
-  } catch {
-    return null;
+function getClientIp(req) {
+  const xff = req.headers && req.headers['x-forwarded-for'];
+  if (typeof xff === 'string' && xff.trim().length > 0) {
+    return xff.split(',')[0].trim();
   }
-}
-
-function getCookie(req, name) {
-  const raw = req.headers?.cookie || '';
-  const parts = raw.split(';').map((s) => s.trim());
-  for (const p of parts) {
-    if (p.startsWith(name + '=')) return decodeURIComponent(p.slice(name.length + 1));
+  const realIp = req.headers && req.headers['x-real-ip'];
+  if (typeof realIp === 'string' && realIp.trim().length > 0) {
+    return realIp.trim();
   }
-  return null;
+  return (req.socket && req.socket.remoteAddress) || 'unknown';
 }
 
-// داخل handler في api/smart-service.js:
-const secret = process.env.OTP_SECRET;
-const email = String(req.body?.email || '').trim().toLowerCase();
+function getIpUsage(ip) {
+  const now = Date.now();
+  const entry = ipStore.get(ip);
+  if (!entry || now - entry.firstSeen > WINDOW_MS) {
+    return { count: 0, firstSeen: now };
+  }
+  return entry;
+}
 
-if (secret && email && email !== 'shhabbdalnasr6@gmail.com') {
-  const existingLocked = readSignedValue(getCookie(req, LOCKED_COOKIE), secret);
-  if (existingLocked && existingLocked !== email) {
-    return res.status(403).json({
-      ok: false,
-      error: `هذا المتصفح مرتبط بالبريد (${existingLocked}) ولا يمكن تغييره للحصول على محاولات مجانية جديدة.`
+export default async function handler(req, res) {
+  if (req.method !== 'POST') {
+    return res.status(405).json({ ok: false, error: 'الطريقة غير مسموحة.' });
+  }
+
+  const body = req.body || {};
+  const email = String(body.email || '').trim().toLowerCase();
+
+  if (email === OWNER_EMAIL) {
+    return res.status(200).json({
+      ok: true,
+      owner: true,
+      remaining: 999999,
+      message: 'حساب المالك مفعّل.'
     });
   }
-  if (!existingLocked) {
-    res.setHeader(
-      'Set-Cookie',
-      `${LOCKED_COOKIE}=${encodeURIComponent(signValue(email, secret))}; Path=/; HttpOnly; SameSite=Lax; Max-Age=2592000`
-    );
+
+  const ip = getClientIp(req);
+  const current = getIpUsage(ip);
+
+  if (current.count >= FREE_LIMIT_PER_IP) {
+    return res.status(429).json({
+      ok: false,
+      remaining: 0,
+      error: 'تم استهلاك المحاولات المجانية المسموحة لهذه الشبكة. اختر باقة للمتابعة.'
+    });
   }
+
+  const nextEntry = {
+    count: current.count + 1,
+    firstSeen: current.firstSeen
+  };
+  ipStore.set(ip, nextEntry);
+
+  return res.status(200).json({
+    ok: true,
+    ip: ip,
+    used: nextEntry.count,
+    remaining: FREE_LIMIT_PER_IP - nextEntry.count
+  });
 }
