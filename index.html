@@ -353,7 +353,7 @@
             <p class="hint">يولّد منشوراً تسويقياً مباشراً مرتبطاً برابط المنصة دون مقدمات أو حشو.</p>
             <div class="field">
               <label for="mktPlatformUrl">رابط المنصة</label>
-              <input id="mktPlatformUrl" type="url" value="https://wwyd.vercel.app" placeholder="https://...">
+              <input id="mktPlatformUrl" type="url" value="https://wwyd.vercel.app/?open=home" placeholder="https://...">
             </div>
             <div class="field">
               <label for="mktChannel">قناة النشر</label>
@@ -428,7 +428,7 @@
       var DEF_METHODS = "Binance (محفظة USDT / Pay ID)";
       var DEF_WALLET = "";
       var DEF_WA = "0115211181";
-      var STORE_VER = "v310";
+      var STORE_VER = "v320";
 
       var mem = {};
       var dashAuth = false;
@@ -467,6 +467,15 @@
       function writeS(k, v) {
         mem[k] = String(v);
         try { if (window.localStorage) window.localStorage.setItem(k, String(v)); } catch (e) {}
+      }
+
+      function getPlatformHomeLink() {
+        try {
+          if (window.location && window.location.origin && window.location.origin.indexOf("http") === 0) {
+            return window.location.origin + "/?open=home";
+          }
+        } catch (e) {}
+        return "https://wwyd.vercel.app/?open=home";
       }
 
       function syncScreens() {
@@ -782,7 +791,7 @@
           "الجمهور المستهدف: " + aud,
           "- توليد مقال أو ملخص نقاط أو منشور أو سكربت دون حشو أو مقدمات.",
           "- حفظ النتائج ومشاركتها بسرعة.",
-          "رابط المنصة: " + platformUrl
+          "الدخول المباشر للمنصة: " + platformUrl
         ].join("\n");
       }
 
@@ -959,13 +968,13 @@
         var mktGenBtn = $("mktGenBtn");
         if (mktGenBtn) {
           mktGenBtn.addEventListener("click", function () {
-            var pUrl = valOf("mktPlatformUrl").trim() || (window.location && window.location.origin) || "https://wwyd.vercel.app";
+            var pUrl = valOf("mktPlatformUrl").trim() || getPlatformHomeLink();
             var channel = valOf("mktChannel") || "فيسبوك";
             var audience = valOf("mktAudience").trim();
             var post = cleanText(buildMarketerPost(pUrl, channel, audience));
             setVal("mktPostOutput", post);
             setDisp("mktResBox", "block");
-            showAlert("dashAlert", "تم تجهيز المنشور التسويقي المرتبط بالرابط.", "ok");
+            showAlert("dashAlert", "تم تجهيز المنشور التسويقي المرتبط برابط المنصة.", "ok");
           });
         }
 
@@ -1026,6 +1035,7 @@
         }
       }
 
+      try { setVal("mktPlatformUrl", getPlatformHomeLink()); } catch (e) {}
       try { bindEvents(); } catch (e) {}
       try { renderSettings(); } catch (e) {}
       try { refreshCredsUI(); } catch (e) {}
@@ -1035,3 +1045,4 @@
   </script>
 </body>
 </html>
+ 
