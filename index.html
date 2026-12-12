@@ -382,4 +382,77 @@
 
           <div class="plan-item">
             <h3>مسوّق ذكاء اصطناعي (منشورات مرتبطة برابط المنصة)</h3>
-            <p class="hint">يولّد منشوراً تسويقياً مباشراً مرتبطاً برابط المنصة دون مقدمات أو ح
+            <p class="hint">يولّد منشوراً تسويقياً مباشراً مرتبطاً برابط المنصة دون مقدمات أو حشو.</p>
+            <div class="field">
+              <label for="mktPlatformUrl">رابط المنصة</label>
+              <input id="mktPlatformUrl" type="url" value="https://wwyd.vercel.app" placeholder="https://...">
+            </div>
+            <div class="field">
+              <label for="mktChannel">قناة النشر</label>
+              <select id="mktChannel">
+                <option value="فيسبوك">فيسبوك</option>
+                <option value="واتساب">واتساب</option>
+                <option value="إكس / تويتر">إكس / تويتر</option>
+                <option value="لينكدإن">لينكدإن</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="mktAudience">الجمهور أو الفائدة الرئيسية</label>
+              <input id="mktAudience" type="text" placeholder="مثال: صناع المحتوى وأصحاب المشاريع">
+            </div>
+            <div class="row-start">
+              <button type="button" id="mktGenBtn" class="main-btn" onclick="medadGenMarketerPost()">توليد منشور تسويقي</button>
+              <button type="button" class="ghost-btn" onclick="medadCopyMarketerPost()">نسخ المنشور</button>
+              <button type="button" class="ghost-btn" onclick="medadShareMarketerWa()">إرسال لواتساب</button>
+            </div>
+            <div id="mktResBox">
+              <label for="mktPostOutput" style="margin-top:10px;">المنشور التسويقي الجاهز</label>
+              <textarea id="mktPostOutput" rows="7"></textarea>
+            </div>
+          </div>
+
+          <div class="plan-item">
+            <h3>تعديل الباقات وطرق الدفع وواتساب الإشعارات</h3>
+            <div class="field">
+              <label for="editPlan1">الباقة الأولى</label>
+              <input id="editPlan1" type="text">
+            </div>
+            <div class="field">
+              <label for="editPlan2">الباقة الثانية</label>
+              <input id="editPlan2" type="text">
+            </div>
+            <div class="field">
+              <label for="editPlan3">الباقة الثالثة</label>
+              <input id="editPlan3" type="text">
+            </div>
+            <div class="field">
+              <label for="editMethods">طرق الدفع</label>
+              <input id="editMethods" type="text">
+            </div>
+            <div class="field">
+              <label for="bInput">عنوان محفظة Binance أو Pay ID</label>
+              <input id="bInput" type="text">
+            </div>
+            <div class="field">
+              <label for="waInput">رقم واتساب لاستلام إشعارات الدفع</label>
+              <input id="waInput" type="text">
+            </div>
+            <div class="row-start">
+              <button type="button" class="main-btn" onclick="medadSaveSettings()">حفظ التعديلات</button>
+              <button type="button" class="ghost-btn" onclick="medadResetSettings()">استعادة الافتراضي</button>
+              <button type="button" class="ghost-btn" onclick="medadLockDash()">قفل لوحة التحكم</button>
+            </div>
+          </div>
+          <p class="hint" style="margin-bottom:0;">التجربة المجانية الدائمة مفعّلة حصرياً لبريد <strong>shhabbdalnasr6@gmail.com</strong> فقط.</p>
+          <div id="dashAlert" class="alert"></div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var OWNER = "shhabbdalnasr6@gmail.com";
+      var DASH_PASS = "aA@56780";
+      var DEF_PLAN1 = "ال
+ 
