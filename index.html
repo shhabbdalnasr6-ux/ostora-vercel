@@ -127,6 +127,12 @@
       outline: none;
       border-color: #fbbf24;
     }
+    .inline-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .inline-row input { flex: 1; }
     .hint { color: #94a3b8; font-size: 0.9rem; margin-bottom: 10px; }
 
     .action-right {
@@ -267,7 +273,14 @@
         <form id="genForm" class="card">
           <div class="field">
             <label for="fEmail">البريد الإلكتروني</label>
-            <input id="fEmail" type="email" placeholder="you@example.com">
+            <div class="inline-row">
+              <input id="fEmail" type="email" placeholder="you@example.com">
+              <button type="button" id="sendOtpBtn" class="ghost-btn">إرسال رمز التحقق</button>
+            </div>
+          </div>
+          <div class="field" id="otpFieldWrap">
+            <label for="fOtp">رمز التحقق (الأرقام المرسلة لبريدك)</label>
+            <input id="fOtp" type="text" inputmode="numeric" maxlength="6" placeholder="أدخل الرمز المكون من 6 أرقام">
           </div>
           <div class="field">
             <label for="fUrl">رابط الفيديو أو المقال</label>
@@ -282,7 +295,7 @@
               <option value="سكربت فيديو">سكربت فيديو</option>
             </select>
           </div>
-          <p id="fHint" class="hint">أدخل بريدك لعرض رصيدك وخطتك.</p>
+          <p id="fHint" class="hint">أدخل بريدك واضغط إرسال رمز التحقق ثم أدخل الأرقام المرسلة.</p>
           <div class="action-right">
             <button type="submit" id="genBtn" class="main-btn">توليد المحتوى</button>
           </div>
@@ -428,7 +441,7 @@
       var DEF_METHODS = "Binance (محفظة USDT / Pay ID)";
       var DEF_WALLET = "";
       var DEF_WA = "0115211181";
-      var STORE_VER = "v320";
+      var STORE_VER = "v360";
 
       var mem = {};
       var dashAuth = false;
@@ -636,9 +649,12 @@
       function refreshCredsUI() {
         var em = valOf("fEmail").trim();
         var owner = isOwner(em);
+        setDisp("otpFieldWrap", owner ? "none" : "block");
         var cText = owner ? "دائم (للأبد)" : String(getCreds(em));
         var pText = owner ? "VIP دائم (خاص بالمالك)" : "Free";
-        var line = em ? "البريد: " + em + " | المحاولات المتبقية: " + cText + " | الخطة: " + pText : "أدخل بريدك لعرض رصيدك وخطتك.";
+        var line = em
+          ? "البريد: " + em + " | المحاولات المتبقية: " + cText + " | الخطة: " + pText
+          : "أدخل بريدك واضغط إرسال رمز التحقق ثم أدخل الأرقام المرسلة.";
         setTxt("fHint", line);
         setTxt("dInfo", line);
       }
@@ -683,59 +699,6 @@
         } catch (e) {
           return "site";
         }
-      }
-
-      function topicFromUrl(rawUrl) {
-        try {
-          var u = new URL(rawUrl);
-          var segs = (u.pathname || "").split("/").filter(Boolean);
-          var last = segs.length ? decodeURIComponent(segs[segs.length - 1]).replace(/[-_]+/g, " ").trim() : "";
-          if (last && last !== "watch" && last.length > 2) return u.hostname.replace(/^www\./, "") + " — " + last;
-          return u.hostname.replace(/^www\./, "");
-        } catch (e) {
-          return rawUrl;
-        }
-      }
-
-      function buildFallbackContent(rawUrl, kind, format) {
-        var topic = topicFromUrl(rawUrl);
-        var kindLabel = kind === "video" ? "فيديو" : (kind === "channel" ? "قناة" : "موقع");
-        if (format === "ملخص نقاط") {
-          return [
-            "# " + topic,
-            "## المحاور الرئيسية",
-            "- المصدر المصنف: " + kindLabel + " (" + rawUrl + ")",
-            "- استخلاص الفكرة المباشرة وتقسيمها إلى خطوات واضحة للتنفيذ",
-            "- التركيز على الدقة والاختصار دون حشو أو مقدمات"
-          ].join("\n");
-        }
-        if (format === "منشور سوشيال ميديا") {
-          return [
-            "# " + topic,
-            "خلاصة مركزة مستندة إلى " + kindLabel + " (" + rawUrl + ") جاهزة للنشر المباشر.",
-            "## أبرز النقاط",
-            "- فكرة واضحة ومباشرة تخدم الجمهور المستهدف",
-            "- صياغة مرتبة وسهلة القراءة والمشاركة"
-          ].join("\n");
-        }
-        if (format === "سكربت فيديو") {
-          return [
-            "# " + topic,
-            "## الافتتاحية",
-            "نبدأ مباشرة مع " + topic + " بدون إطالة أو مقدمات فارغة.",
-            "## النقاط الأساسية",
-            "- عرض الفكرة المحورية المرتبطة بالرابط (" + rawUrl + ")",
-            "- تلخيص الخطوة العملية التالية للمشاهد"
-          ].join("\n");
-        }
-        return [
-          "# " + topic,
-          "## المدخل المباشر",
-          "يتناول هذا المحتوى موضوع " + topic + " انطلاقاً من الرابط (" + rawUrl + ") بأسلوب واضح ومرتب.",
-          "## النقاط الجوهرية",
-          "- تحديد الفكرة الرئيسية المرتبطة بالمصدر",
-          "- تنظيم المعلومات بلغة مباشرة ومفيدة للقارئ"
-        ].join("\n");
       }
 
       function renderOutput(raw) {
@@ -820,39 +783,64 @@
         var emailEl = $("fEmail");
         if (emailEl) emailEl.addEventListener("input", refreshCredsUI);
 
+        var sendOtpBtn = $("sendOtpBtn");
+        if (sendOtpBtn) {
+          sendOtpBtn.addEventListener("click", function () {
+            var email = valOf("fEmail").trim();
+            if (!email || email.indexOf("@") === -1) {
+              return showAlert("genAlert", "أدخل بريداً إلكترونياً صحيحاً أولاً.", "err");
+            }
+            if (isOwner(email)) {
+              return showAlert("genAlert", "بريد المالك مفعّل مباشرة بدون رمز تحقق.", "ok");
+            }
+            sendOtpBtn.disabled = true;
+            sendOtpBtn.textContent = "جاري الإرسال...";
+            fetch("/api/send-otp", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ email: email })
+            }).then(function (r) {
+              return r.json().catch(function () { return {}; }).then(function (d) {
+                return { ok: r.ok, d: d };
+              });
+            }).then(function (res) {
+              sendOtpBtn.disabled = false;
+              sendOtpBtn.textContent = "إرسال رمز التحقق";
+              if (res.ok && res.d && res.d.ok) {
+                showAlert("genAlert", res.d.message || "تم إرسال رمز التحقق إلى بريدك الإلكتروني.", "ok");
+              } else {
+                showAlert("genAlert", (res.d && res.d.error) || "تعذر إرسال رمز التحقق من الخلفية.", "err");
+              }
+            }).catch(function () {
+              sendOtpBtn.disabled = false;
+              sendOtpBtn.textContent = "إرسال رمز التحقق";
+              showAlert("genAlert", "تعذر الاتصال بخادم التحقق.", "err");
+            });
+          });
+        }
+
         var formEl = $("genForm");
         if (formEl) {
           formEl.addEventListener("submit", function (e) {
             if (e && e.preventDefault) e.preventDefault();
             var email = valOf("fEmail").trim();
+            var otp = valOf("fOtp").trim();
             var url = valOf("fUrl").trim();
             var format = valOf("fFormat") || "مقال";
+            var owner = isOwner(email);
 
             if (!email || !url) {
               return showAlert("genAlert", "أدخل البريد الإلكتروني والرابط أولاً.", "err");
             }
-
-            var owner = isOwner(email);
-            var creds = getCreds(email);
-            if (!owner && creds <= 0) {
-              return showAlert("genAlert", "انتهت المحاولات المجانية (0).", "err");
+            if (!owner && !otp) {
+              return showAlert("genAlert", "أدخل رمز التحقق المرسل إلى بريدك الإلكتروني أولاً.", "err");
             }
 
             var kind = classifyUrl(url);
             var btn = $("genBtn");
             if (btn) {
               btn.disabled = true;
-              btn.textContent = "جاري التوليد...";
-            }
-
-            function finishGen(text, fromServer) {
-              if (btn) {
-                btn.disabled = false;
-                btn.textContent = "توليد المحتوى";
-              }
-              if (!owner) setCreds(email, Math.max(0, creds - 1));
-              renderOutput(text);
-              showAlert("genAlert", fromServer ? "تم التوليد بنجاح." : "تم التوليد بنجاح.", "ok");
+              btn.textContent = "جاري التحقق والتوليد...";
             }
 
             fetch("/api/smart-service", {
@@ -860,26 +848,40 @@
               headers: { "Content-Type": "application/json" },
               body: JSON.stringify({
                 email: email,
+                otp: otp,
                 url: url,
                 format: format,
                 linkType: kind,
                 lang: currentLang,
-                credits: creds,
                 strictMode: true,
                 noFiller: true
               })
             }).then(function (r) {
               return r.json().catch(function () { return {}; }).then(function (d) {
-                return { ok: r.ok, d: d };
+                return { ok: r.ok, status: r.status, d: d };
               });
             }).then(function (res) {
+              if (btn) {
+                btn.disabled = false;
+                btn.textContent = "توليد المحتوى";
+              }
               if (res.ok && res.d && res.d.content) {
-                finishGen(res.d.content, true);
+                if (!owner && typeof res.d.credits === "number" && isFinite(res.d.credits)) {
+                  setCreds(email, Math.max(0, Math.floor(res.d.credits)));
+                }
+                renderOutput(res.d.content);
+                showAlert("genAlert", "تم التحقق والتوليد بنجاح.", "ok");
               } else {
-                finishGen(buildFallbackContent(url, kind, format), false);
+                setDisp("resBox", "none");
+                showAlert("genAlert", (res.d && res.d.error) || "رمز التحقق غير صحيح أو انتهت المحاولات.", "err");
               }
             }).catch(function () {
-              finishGen(buildFallbackContent(url, kind, format), false);
+              if (btn) {
+                btn.disabled = false;
+                btn.textContent = "توليد المحتوى";
+              }
+              setDisp("resBox", "none");
+              showAlert("genAlert", "تعذر الاتصال بالخادم للتحقق من الرمز.", "err");
             });
           });
         }
@@ -1045,4 +1047,3 @@
   </script>
 </body>
 </html>
- 
