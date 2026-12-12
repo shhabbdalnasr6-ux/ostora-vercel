@@ -14,14 +14,14 @@ export default async function handler(req, res) {
   if (!supabaseUrl || !supabaseKey) {
     return res.status(500).json({
       ok: false,
-      error: 'إعدادات قاعدة البيانات ناقصة على الخادم (SUPABASE_URL أو SUPABASE_SERVICE_KEY).'
+      error: 'إعدادات قاعدة البيانات ناقصة في Vercel (SUPABASE_URL أو SUPABASE_SERVICE_KEY).'
     });
   }
 
   if (!resendKey) {
     return res.status(500).json({
       ok: false,
-      error: 'مفتاح إرسال البريد غير مضاف على الخادم (RESEND_API_KEY).'
+      error: 'مفتاح إرسال البريد غير مضاف في Vercel (RESEND_API_KEY).'
     });
   }
 
