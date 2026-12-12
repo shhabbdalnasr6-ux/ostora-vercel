@@ -1,73 +1,49 @@
 import crypto from 'crypto';
 
-const OWNER_EMAIL = 'shhabbdalnasr6@gmail.com';
+const LOCKED_COOKIE = 'medad_locked_email';
 
-function signOtp(email, otp, expiresAt, secret) {
-  const payload = `${email}|${otp}|${expiresAt}`;
-  return crypto.createHmac('sha256', secret).update(payload).digest('hex');
+function signValue(value, secret) {
+  const sig = crypto.createHmac('sha256', secret).update(value).digest('hex');
+  return `${Buffer.from(value).toString('base64url')}.${sig}`;
 }
 
-export default async function handler(req, res) {
-  if (req.method !== 'POST') {
-    return res.status(405).json({ ok: false, error: 'الطريقة غير مسموحة.' });
-  }
-
-  const secret = process.env.OTP_SECRET;
-  const resendKey = process.env.RESEND_API_KEY;
-
-  if (!secret || !resendKey) {
-    return res.status(500).json({
-      ok: false,
-      error: 'تأكد من إضافة OTP_SECRET و RESEND_API_KEY في إعدادات البيئة على Vercel.'
-    });
-  }
-
-  const email = String(req.body && req.body.email ? req.body.email : '').trim().toLowerCase();
-  if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-    return res.status(400).json({ ok: false, error: 'أدخل بريداً إلكترونياً صحيحاً.' });
-  }
-
-  if (email === OWNER_EMAIL) {
-    return res.status(200).json({ ok: true, owner: true, message: 'حساب المالك مفعّل مباشرة.' });
-  }
-
+function readSignedValue(cookieVal, secret) {
+  if (!cookieVal || !cookieVal.includes('.')) return null;
+  const [b64, sig] = cookieVal.split('.');
+  const value = Buffer.from(b64, 'base64url').toString('utf8');
+  const expected = crypto.createHmac('sha256', secret).update(value).digest('hex');
   try {
-    const otp = String(Math.floor(100000 + Math.random() * 900000));
-    const expiresAt = Date.now() + 10 * 60 * 1000;
-    const token = signOtp(email, otp, expiresAt, secret);
+    return crypto.timingSafeEqual(Buffer.from(sig), Buffer.from(expected)) ? value : null;
+  } catch {
+    return null;
+  }
+}
 
-    const mailRes = await fetch('https://api.resend.com/emails', {
-      method: 'POST',
-      headers: {
-        'Authorization': 'Bearer ' + resendKey,
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify({
-        from: process.env.RESEND_FROM || 'Medad <onboarding@resend.dev>',
-        to: [email],
-        subject: 'رمز التحقق من منصة مداد',
-        text: `رمز التحقق الخاص بك في منصة مداد هو: ${otp}\nصالح لمدة 10 دقائق.`
-      })
-    });
+function getCookie(req, name) {
+  const raw = req.headers?.cookie || '';
+  const parts = raw.split(';').map((s) => s.trim());
+  for (const p of parts) {
+    if (p.startsWith(name + '=')) return decodeURIComponent(p.slice(name.length + 1));
+  }
+  return null;
+}
 
-    const mailData = await mailRes.json().catch(() => ({}));
-    if (!mailRes.ok) {
-      return res.status(500).json({
-        ok: false,
-        error: 'فشل إرسال البريد: ' + (mailData.message || 'تحقق من إعدادات مزود البريد.')
-      });
-    }
+// داخل handler في api/smart-service.js:
+const secret = process.env.OTP_SECRET;
+const email = String(req.body?.email || '').trim().toLowerCase();
 
-    return res.status(200).json({
-      ok: true,
-      otpToken: token,
-      expiresAt: expiresAt,
-      message: 'تم إرسال رمز التحقق إلى بريدك الإلكتروني.'
-    });
-  } catch (err) {
-    return res.status(500).json({
+if (secret && email && email !== 'shhabbdalnasr6@gmail.com') {
+  const existingLocked = readSignedValue(getCookie(req, LOCKED_COOKIE), secret);
+  if (existingLocked && existingLocked !== email) {
+    return res.status(403).json({
       ok: false,
-      error: 'حدث خطأ في الخلفية: ' + (err && err.message ? err.message : 'خطأ داخلي')
+      error: `هذا المتصفح مرتبط بالبريد (${existingLocked}) ولا يمكن تغييره للحصول على محاولات مجانية جديدة.`
     });
+  }
+  if (!existingLocked) {
+    res.setHeader(
+      'Set-Cookie',
+      `${LOCKED_COOKIE}=${encodeURIComponent(signValue(email, secret))}; Path=/; HttpOnly; SameSite=Lax; Max-Age=2592000`
+    );
   }
 }
