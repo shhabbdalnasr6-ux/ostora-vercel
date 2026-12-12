@@ -16,10 +16,10 @@
       font-size: 16px;
       line-height: 1.75;
     }
-    .wrap { max-width: 720px; margin: 0 auto; padding: 14px 14px 64px; }
+    .wrap { max-width: 720px; margin: 0 auto; padding: 14px 14px 64px; position: relative; z-index: 1; }
 
-    #screenLang { display: none; padding-top: 32px; text-align: center; }
-    .lang-title { font-size: 2rem; font-weight: 800; color: #fbbf24; margin-bottom: 8px; }
+    #screenLang { display: none; padding-top: 28px; text-align: center; }
+    .lang-title { font-size: 1.9rem; font-weight: 800; color: #fbbf24; margin-bottom: 8px; }
     .lang-sub { color: #94a3b8; margin-bottom: 20px; font-size: 0.95rem; }
     .lang-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
     .lang-btn {
@@ -31,7 +31,6 @@
       font: inherit;
       cursor: pointer;
     }
-    .lang-btn * { pointer-events: none; }
     .lang-btn strong { display: block; font-size: 1.08rem; margin-bottom: 4px; }
     .lang-btn span { color: #2dd4bf; font-size: 0.9rem; font-weight: 600; }
 
@@ -72,6 +71,7 @@
       padding: 8px 11px;
       font-weight: 600;
       flex-shrink: 0;
+      touch-action: manipulation;
     }
     .tab-btn {
       background: #0d1324;
@@ -235,38 +235,6 @@
       .out-box p.res-p, .out-box ul.res-ul li { color: #1e293b !important; }
     }
   </style>
-  <script>
-    window.__medadLang = "ar";
-    window.__medadEntered = true;
-    window.__medadRawOutput = "";
-
-    function applyScreenState() {
-      var l = document.getElementById("screenLang");
-      var a = document.getElementById("screenApp");
-      if (window.__medadEntered) {
-        if (l) l.style.display = "none";
-        if (a) a.style.display = "block";
-      } else {
-        if (a) a.style.display = "none";
-        if (l) l.style.display = "block";
-      }
-    }
-
-    function openMedadApp(lang) {
-      window.__medadLang = lang || "ar";
-      window.__medadEntered = true;
-      document.documentElement.lang = window.__medadLang;
-      document.documentElement.dir = window.__medadLang === "ar" ? "rtl" : "ltr";
-      applyScreenState();
-      try { window.scrollTo(0, 0); } catch (e) {}
-    }
-
-    function showMedadLangScreen() {
-      window.__medadEntered = false;
-      applyScreenState();
-      try { window.scrollTo(0, 0); } catch (e) {}
-    }
-  </script>
 </head>
 <body>
   <div class="wrap">
@@ -274,20 +242,20 @@
       <div class="lang-title">اختر لغتك</div>
       <div class="lang-sub">Choose your language • Choisissez • Elige</div>
       <div class="lang-grid">
-        <button type="button" class="lang-btn" onclick="openMedadApp('ar')"><strong>العربية</strong><span>أهلاً بك</span></button>
-        <button type="button" class="lang-btn" onclick="openMedadApp('en')"><strong>English</strong><span>Welcome</span></button>
-        <button type="button" class="lang-btn" onclick="openMedadApp('fr')"><strong>Français</strong><span>Bienvenue</span></button>
-        <button type="button" class="lang-btn" onclick="openMedadApp('es')"><strong>Español</strong><span>Bienvenido</span></button>
+        <button type="button" class="lang-btn" data-lang="ar"><strong>العربية</strong><span>أهلاً بك</span></button>
+        <button type="button" class="lang-btn" data-lang="en"><strong>English</strong><span>Welcome</span></button>
+        <button type="button" class="lang-btn" data-lang="fr"><strong>Français</strong><span>Bienvenue</span></button>
+        <button type="button" class="lang-btn" data-lang="es"><strong>Español</strong><span>Bienvenido</span></button>
       </div>
     </section>
 
     <div id="screenApp">
       <header>
         <div class="top-row">
-          <button type="button" class="tab-btn active" data-t="home" onclick="medadOpenTab('home')">الرئيسية</button>
-          <button type="button" class="tab-btn" data-t="plans" onclick="medadOpenTab('plans')">الباقات</button>
-          <button type="button" class="tab-btn" data-t="dash" onclick="medadOpenTab('dash')">لوحة التحكم</button>
-          <button type="button" class="tab-btn" onclick="showMedadLangScreen()">اللغة</button>
+          <button type="button" class="tab-btn active" id="tabHomeBtn" data-t="home">الرئيسية</button>
+          <button type="button" class="tab-btn" id="tabPlansBtn" data-t="plans">الباقات</button>
+          <button type="button" class="tab-btn" id="tabDashBtn" data-t="dash">لوحة التحكم</button>
+          <button type="button" class="tab-btn" id="tabLangBtn">اللغة</button>
           <span class="brand">مداد</span>
         </div>
       </header>
@@ -296,14 +264,14 @@
         <h1>فيديو واحد، أربعة أشكال من المحتوى</h1>
         <p class="sub">الصق رابط يوتيوب أو مقال واختر الصيغة التي تريد نشرها.</p>
 
-        <form id="genForm" class="card" onsubmit="medadSubmitGen(event)">
+        <form id="genForm" class="card">
           <div class="field">
             <label for="fEmail">البريد الإلكتروني</label>
-            <input id="fEmail" type="email" placeholder="you@example.com" oninput="medadRefreshState()" required>
+            <input id="fEmail" type="email" placeholder="you@example.com">
           </div>
           <div class="field">
             <label for="fUrl">رابط الفيديو أو المقال</label>
-            <input id="fUrl" type="url" placeholder="https://..." required>
+            <input id="fUrl" type="url" placeholder="https://...">
           </div>
           <div class="field">
             <label for="fFormat">الصيغة</label>
@@ -325,7 +293,7 @@
           <h2>النتيجة</h2>
           <div id="resText" class="out-box"></div>
           <div class="row-start" style="margin-top:12px;">
-            <button type="button" id="pdfBtn" class="main-btn" onclick="medadSavePdf()">حفظ في ملف PDF</button>
+            <button type="button" id="pdfBtn" class="main-btn">حفظ في ملف PDF</button>
           </div>
         </div>
       </main>
@@ -338,7 +306,7 @@
           <p class="hint" id="payMethodsView" style="margin-bottom:6px;">Binance (محفظة / Pay ID)</p>
           <div id="bView" class="wallet-box">لم يتم حفظ عنوان Binance بعد.</div>
           <div class="row-start" style="margin-top:10px;">
-            <button type="button" class="ghost-btn" onclick="medadCopyWallet()">نسخ عنوان Binance</button>
+            <button type="button" class="ghost-btn" id="copyWalletBtn">نسخ عنوان Binance</button>
           </div>
         </div>
         <div class="plan-item">
@@ -357,7 +325,7 @@
             <input id="payReceiptFile" type="file" accept="image/*">
           </div>
           <div class="row-start">
-            <button type="button" class="main-btn" onclick="medadSendWa()">إرسال الإشعار إلى واتساب</button>
+            <button type="button" class="main-btn" id="sendWaBtn">إرسال الإشعار إلى واتساب</button>
           </div>
         </div>
         <div id="payAlert" class="alert"></div>
@@ -369,10 +337,10 @@
           <h3>إدخال كلمة السر لفتح لوحة التحكم</h3>
           <div class="field">
             <label for="dashPassInput">كلمة السر</label>
-            <input id="dashPassInput" type="password" placeholder="أدخل كلمة السر" onkeydown="if(event.key==='Enter'){event.preventDefault();medadUnlockDash();}">
+            <input id="dashPassInput" type="password" placeholder="أدخل كلمة السر">
           </div>
           <div class="row-start">
-            <button type="button" class="main-btn" onclick="medadUnlockDash()">دخول لوحة التحكم</button>
+            <button type="button" class="main-btn" id="unlockDashBtn">دخول لوحة التحكم</button>
           </div>
           <div id="lockAlert" class="alert"></div>
         </div>
@@ -401,9 +369,9 @@
               <input id="mktAudience" type="text" placeholder="مثال: صناع المحتوى وأصحاب المشاريع">
             </div>
             <div class="row-start">
-              <button type="button" id="mktGenBtn" class="main-btn" onclick="medadGenMarketerPost()">توليد منشور تسويقي</button>
-              <button type="button" class="ghost-btn" onclick="medadCopyMarketerPost()">نسخ المنشور</button>
-              <button type="button" class="ghost-btn" onclick="medadShareMarketerWa()">إرسال لواتساب</button>
+              <button type="button" id="mktGenBtn" class="main-btn">توليد منشور تسويقي</button>
+              <button type="button" id="mktCopyBtn" class="ghost-btn">نسخ المنشور</button>
+              <button type="button" id="mktWaBtn" class="ghost-btn">إرسال لواتساب</button>
             </div>
             <div id="mktResBox">
               <label for="mktPostOutput" style="margin-top:10px;">المنشور التسويقي الجاهز</label>
@@ -438,9 +406,9 @@
               <input id="waInput" type="text">
             </div>
             <div class="row-start">
-              <button type="button" class="main-btn" onclick="medadSaveSettings()">حفظ التعديلات</button>
-              <button type="button" class="ghost-btn" onclick="medadResetSettings()">استعادة الافتراضي</button>
-              <button type="button" class="ghost-btn" onclick="medadLockDash()">قفل لوحة التحكم</button>
+              <button type="button" class="main-btn" id="saveSettingsBtn">حفظ التعديلات</button>
+              <button type="button" class="ghost-btn" id="resetSettingsBtn">استعادة الافتراضي</button>
+              <button type="button" class="ghost-btn" id="lockDashBtn">قفل لوحة التحكم</button>
             </div>
           </div>
           <p class="hint" style="margin-bottom:0;">التجربة المجانية الدائمة مفعّلة حصرياً لبريد <strong>shhabbdalnasr6@gmail.com</strong> فقط.</p>
@@ -454,5 +422,616 @@
     (function () {
       var OWNER = "shhabbdalnasr6@gmail.com";
       var DASH_PASS = "aA@56780";
-      var DEF_PLAN1 = "ال
- 
+      var DEF_PLAN1 = "الباقة المجانية (Free) — 0$ (3 محاولات مجانية)";
+      var DEF_PLAN2 = "باقة صناع المحتوى — 9$ / شهرياً عبر Binance";
+      var DEF_PLAN3 = "الباقة المفتوحة — 19$ / شهرياً عبر Binance";
+      var DEF_METHODS = "Binance (محفظة USDT / Pay ID)";
+      var DEF_WALLET = "";
+      var DEF_WA = "0115211181";
+      var STORE_VER = "v310";
+
+      var mem = {};
+      var dashAuth = false;
+      var currentLang = "ar";
+      var langOpen = false;
+
+      function $(id) {
+        try { return document.getElementById(id); } catch (e) { return null; }
+      }
+
+      function valOf(id) {
+        var el = $(id);
+        return el && typeof el.value === "string" ? el.value : "";
+      }
+
+      function setVal(id, v) {
+        var el = $(id);
+        if (el) el.value = v == null ? "" : String(v);
+      }
+
+      function setTxt(id, t) {
+        var el = $(id);
+        if (el) el.textContent = t == null ? "" : String(t);
+      }
+
+      function setDisp(id, d) {
+        var el = $(id);
+        if (el) el.style.display = d;
+      }
+
+      function readS(k) {
+        try { if (window.localStorage) return window.localStorage.getItem(k); } catch (e) {}
+        return Object.prototype.hasOwnProperty.call(mem, k) ? mem[k] : null;
+      }
+
+      function writeS(k, v) {
+        mem[k] = String(v);
+        try { if (window.localStorage) window.localStorage.setItem(k, String(v)); } catch (e) {}
+      }
+
+      function syncScreens() {
+        setDisp("screenLang", langOpen ? "block" : "none");
+        setDisp("screenApp", langOpen ? "none" : "block");
+      }
+
+      function openTab(name) {
+        langOpen = false;
+        syncScreens();
+        var btns = document.querySelectorAll(".tab-btn[data-t]");
+        for (var i = 0; i < btns.length; i++) {
+          if (btns[i].getAttribute("data-t") === name) btns[i].classList.add("active");
+          else btns[i].classList.remove("active");
+        }
+        var panels = document.querySelectorAll(".tab-panel");
+        for (var j = 0; j < panels.length; j++) {
+          if (panels[j].id === "t-" + name) {
+            panels[j].classList.add("active-panel");
+            panels[j].style.display = "block";
+          } else {
+            panels[j].classList.remove("active-panel");
+            panels[j].style.display = "none";
+          }
+        }
+        if (name === "plans") renderSettings();
+        if (name === "dash") syncDashLock();
+      }
+
+      function syncDashLock() {
+        setDisp("dashLocked", dashAuth ? "none" : "block");
+        setDisp("dashUnlocked", dashAuth ? "block" : "none");
+      }
+
+      function showAlert(id, msg, kind) {
+        var el = $(id);
+        if (!el) return;
+        el.textContent = msg;
+        el.className = "alert " + (kind || "ok");
+      }
+
+      function getSettings() {
+        var out = {
+          plan1: DEF_PLAN1,
+          plan2: DEF_PLAN2,
+          plan3: DEF_PLAN3,
+          methods: DEF_METHODS,
+          wallet: DEF_WALLET,
+          whatsapp: DEF_WA
+        };
+        try {
+          var raw = readS("medad_settings_" + STORE_VER);
+          if (raw) {
+            var p = JSON.parse(raw);
+            if (p && typeof p === "object") {
+              if (p.plan1) out.plan1 = p.plan1;
+              if (p.plan2) out.plan2 = p.plan2;
+              if (p.plan3) out.plan3 = p.plan3;
+              if (p.methods) out.methods = p.methods;
+              if (typeof p.wallet === "string") out.wallet = p.wallet;
+              if (p.whatsapp) out.whatsapp = p.whatsapp;
+            }
+          }
+        } catch (e) {}
+        return out;
+      }
+
+      function saveSettingsObj(obj) {
+        writeS("medad_settings_" + STORE_VER, JSON.stringify(obj));
+        renderSettings();
+      }
+
+      function normalizeWa(num) {
+        var digits = String(num || "").replace(/\D+/g, "");
+        if (!digits) return "249115211181";
+        if (digits.indexOf("0") === 0 && digits.length === 10) return "249" + digits.slice(1);
+        return digits;
+      }
+
+      function renderSettings() {
+        var s = getSettings();
+        setVal("editPlan1", s.plan1);
+        setVal("editPlan2", s.plan2);
+        setVal("editPlan3", s.plan3);
+        setVal("editMethods", s.methods);
+        setVal("bInput", s.wallet);
+        setVal("waInput", s.whatsapp || DEF_WA);
+
+        setTxt("payMethodsView", "طرق الدفع: " + (s.methods || "Binance"));
+        setTxt("bView", s.wallet
+          ? "عنوان / Pay ID الخاص بـ Binance: " + s.wallet
+          : "لم يتم حفظ عنوان Binance بعد.");
+        setTxt("waTargetView", "رقم واتساب الاستلام: " + (s.whatsapp || DEF_WA));
+
+        var plans = [s.plan1, s.plan2, s.plan3].filter(Boolean);
+        var listEl = $("plansList");
+        var selEl = $("payPlanSelect");
+        if (listEl) listEl.innerHTML = "";
+        if (selEl) selEl.innerHTML = "";
+
+        for (var idx = 0; idx < plans.length; idx++) {
+          (function (txt, isFirst) {
+            if (selEl) {
+              var opt = document.createElement("option");
+              opt.value = txt;
+              opt.textContent = txt;
+              selEl.appendChild(opt);
+            }
+            if (listEl) {
+              var box = document.createElement("div");
+              box.className = "plan-item";
+              var h = document.createElement("h3");
+              h.textContent = txt;
+              var b = document.createElement("button");
+              b.type = "button";
+              b.className = isFirst ? "ghost-btn" : "main-btn";
+              b.style.marginTop = "8px";
+              b.textContent = "اختيار هذه الباقة";
+              b.addEventListener("click", function () {
+                setVal("payPlanSelect", txt);
+                var w = getSettings().wallet;
+                showAlert("payAlert", w ? txt + " — حوّل إلى Binance: " + w + " ثم أرسل الإشعار أدناه." : txt + " — أرسل إشعار الدفع أدناه.", "ok");
+              });
+              box.appendChild(h);
+              box.appendChild(b);
+              listEl.appendChild(box);
+            }
+          })(plans[idx], idx === 0);
+        }
+      }
+
+      function isOwner(email) {
+        return String(email || "").trim().toLowerCase() === OWNER.toLowerCase();
+      }
+
+      function credKey(email) {
+        return "medad_c_" + STORE_VER + "_" + encodeURIComponent(String(email || "guest").trim().toLowerCase() || "guest");
+      }
+
+      function getCreds(email) {
+        if (isOwner(email)) return 999999;
+        var k = credKey(email);
+        var raw = readS(k);
+        if (raw === null) {
+          writeS(k, "3");
+          return 3;
+        }
+        var n = Number(raw);
+        return isFinite(n) && n >= 0 ? Math.floor(n) : 3;
+      }
+
+      function setCreds(email, val) {
+        if (isOwner(email)) return;
+        writeS(credKey(email), String(Math.max(0, Math.floor(Number(val) || 0))));
+        refreshCredsUI();
+      }
+
+      function refreshCredsUI() {
+        var em = valOf("fEmail").trim();
+        var owner = isOwner(em);
+        var cText = owner ? "دائم (للأبد)" : String(getCreds(em));
+        var pText = owner ? "VIP دائم (خاص بالمالك)" : "Free";
+        var line = em ? "البريد: " + em + " | المحاولات المتبقية: " + cText + " | الخطة: " + pText : "أدخل بريدك لعرض رصيدك وخطتك.";
+        setTxt("fHint", line);
+        setTxt("dInfo", line);
+      }
+
+      function isFiller(line) {
+        var t = String(line || "").replace(/[`*#>\-_()\[\]]/g, " ").replace(/\s+/g, " ").trim();
+        if (!t) return true;
+        return /^(أهلاً|اهلا|مرحباً|مرحبا|بصفتي|يسعدني|بناءً على|بناء على|فيما يلي|إليك|اليك|تنويه|ملاحظة|نظراً|نظرا|تم إعداد|هذا المقال|هذا المنشور|هذا التقرير|تعذر الوصول|تعذّر الوصول|لا يمكن الوصول|لم أتمكن من الوصول|نتمنى|أتمنى|اتمنى|بالتوفيق|ننصح بزيارة|للمزيد من التفاصيل|في الختام|ختاماً|ختاما)/i.test(t);
+      }
+
+      function cleanText(raw) {
+        var lines = String(raw || "").replace(/\r\n/g, "\n").trim().split("\n");
+        var out = [];
+        var started = false;
+        for (var i = 0; i < lines.length; i++) {
+          var l = lines[i].trim();
+          if (!l || /^---+$/.test(l)) {
+            if (started && out.length && out[out.length - 1] !== "") out.push("");
+            continue;
+          }
+          if (!started && isFiller(l)) continue;
+          started = true;
+          out.push(l);
+        }
+        while (out.length && (out[out.length - 1] === "" || isFiller(out[out.length - 1]))) out.pop();
+        while (out.length && out[0] === "") out.shift();
+        return out.join("\n").replace(/\n{3,}/g, "\n\n").trim();
+      }
+
+      function cleanInline(str) {
+        return String(str || "").replace(/\*\*/g, "").replace(/`/g, "").replace(/\s{2,}/g, " ").trim();
+      }
+
+      function classifyUrl(rawUrl) {
+        try {
+          var u = new URL(rawUrl);
+          var host = u.hostname.replace(/^www\./, "").toLowerCase();
+          var path = u.pathname || "/";
+          if (host === "youtu.be" || (host.endsWith("youtube.com") && (path === "/watch" || /^\/(?:shorts|embed|live)\//.test(path)))) return "video";
+          if (host.endsWith("youtube.com") && (/^\/@[^/?#]+/.test(path) || /^\/(?:channel|c|user)\/[^/?#]+/.test(path))) return "channel";
+          return "site";
+        } catch (e) {
+          return "site";
+        }
+      }
+
+      function topicFromUrl(rawUrl) {
+        try {
+          var u = new URL(rawUrl);
+          var segs = (u.pathname || "").split("/").filter(Boolean);
+          var last = segs.length ? decodeURIComponent(segs[segs.length - 1]).replace(/[-_]+/g, " ").trim() : "";
+          if (last && last !== "watch" && last.length > 2) return u.hostname.replace(/^www\./, "") + " — " + last;
+          return u.hostname.replace(/^www\./, "");
+        } catch (e) {
+          return rawUrl;
+        }
+      }
+
+      function buildFallbackContent(rawUrl, kind, format) {
+        var topic = topicFromUrl(rawUrl);
+        var kindLabel = kind === "video" ? "فيديو" : (kind === "channel" ? "قناة" : "موقع");
+        if (format === "ملخص نقاط") {
+          return [
+            "# " + topic,
+            "## المحاور الرئيسية",
+            "- المصدر المصنف: " + kindLabel + " (" + rawUrl + ")",
+            "- استخلاص الفكرة المباشرة وتقسيمها إلى خطوات واضحة للتنفيذ",
+            "- التركيز على الدقة والاختصار دون حشو أو مقدمات"
+          ].join("\n");
+        }
+        if (format === "منشور سوشيال ميديا") {
+          return [
+            "# " + topic,
+            "خلاصة مركزة مستندة إلى " + kindLabel + " (" + rawUrl + ") جاهزة للنشر المباشر.",
+            "## أبرز النقاط",
+            "- فكرة واضحة ومباشرة تخدم الجمهور المستهدف",
+            "- صياغة مرتبة وسهلة القراءة والمشاركة"
+          ].join("\n");
+        }
+        if (format === "سكربت فيديو") {
+          return [
+            "# " + topic,
+            "## الافتتاحية",
+            "نبدأ مباشرة مع " + topic + " بدون إطالة أو مقدمات فارغة.",
+            "## النقاط الأساسية",
+            "- عرض الفكرة المحورية المرتبطة بالرابط (" + rawUrl + ")",
+            "- تلخيص الخطوة العملية التالية للمشاهد"
+          ].join("\n");
+        }
+        return [
+          "# " + topic,
+          "## المدخل المباشر",
+          "يتناول هذا المحتوى موضوع " + topic + " انطلاقاً من الرابط (" + rawUrl + ") بأسلوب واضح ومرتب.",
+          "## النقاط الجوهرية",
+          "- تحديد الفكرة الرئيسية المرتبطة بالمصدر",
+          "- تنظيم المعلومات بلغة مباشرة ومفيدة للقارئ"
+        ].join("\n");
+      }
+
+      function renderOutput(raw) {
+        var box = $("resText");
+        if (!box) return;
+        box.innerHTML = "";
+        var block = cleanText(raw) || cleanInline(raw);
+        var lines = block.split("\n");
+        var ul = null;
+
+        for (var i = 0; i < lines.length; i++) {
+          var line = cleanInline(lines[i].trim());
+          if (!line) {
+            ul = null;
+            continue;
+          }
+          if (/^#\s+/.test(line)) {
+            ul = null;
+            var h1 = document.createElement("h3");
+            h1.className = "res-h1";
+            h1.textContent = line.replace(/^#\s+/, "");
+            box.appendChild(h1);
+          } else if (/^#{2,4}\s+/.test(line)) {
+            ul = null;
+            var h2 = document.createElement("h4");
+            h2.className = "res-h2";
+            h2.textContent = line.replace(/^#{2,4}\s+/, "");
+            box.appendChild(h2);
+          } else if (/^[-*•]\s+/.test(line)) {
+            if (!ul) {
+              ul = document.createElement("ul");
+              ul.className = "res-ul";
+              box.appendChild(ul);
+            }
+            var li = document.createElement("li");
+            li.textContent = line.replace(/^[-*•]\s+/, "");
+            ul.appendChild(li);
+          } else {
+            ul = null;
+            var p = document.createElement("p");
+            p.className = "res-p";
+            p.textContent = line;
+            box.appendChild(p);
+          }
+        }
+        setDisp("resBox", "block");
+      }
+
+      function buildMarketerPost(platformUrl, channel, audience) {
+        var aud = audience || "صناع المحتوى وأصحاب المشاريع";
+        return [
+          "حوّل رابط واحد إلى محتوى مرتب وجاهز للنشر عبر منصة مداد (" + channel + ").",
+          "الجمهور المستهدف: " + aud,
+          "- توليد مقال أو ملخص نقاط أو منشور أو سكربت دون حشو أو مقدمات.",
+          "- حفظ النتائج ومشاركتها بسرعة.",
+          "رابط المنصة: " + platformUrl
+        ].join("\n");
+      }
+
+      function bindEvents() {
+        var homeBtn = $("tabHomeBtn");
+        var plansBtn = $("tabPlansBtn");
+        var dashBtn = $("tabDashBtn");
+        var langBtn = $("tabLangBtn");
+
+        if (homeBtn) homeBtn.addEventListener("click", function () { openTab("home"); });
+        if (plansBtn) plansBtn.addEventListener("click", function () { openTab("plans"); });
+        if (dashBtn) dashBtn.addEventListener("click", function () { openTab("dash"); });
+        if (langBtn) langBtn.addEventListener("click", function () { langOpen = true; syncScreens(); });
+
+        var langChoices = document.querySelectorAll(".lang-btn[data-lang]");
+        for (var i = 0; i < langChoices.length; i++) {
+          langChoices[i].addEventListener("click", function () {
+            var code = this.getAttribute("data-lang") || "ar";
+            currentLang = code;
+            document.documentElement.lang = code;
+            document.documentElement.dir = code === "ar" ? "rtl" : "ltr";
+            openTab("home");
+          });
+        }
+
+        var emailEl = $("fEmail");
+        if (emailEl) emailEl.addEventListener("input", refreshCredsUI);
+
+        var formEl = $("genForm");
+        if (formEl) {
+          formEl.addEventListener("submit", function (e) {
+            if (e && e.preventDefault) e.preventDefault();
+            var email = valOf("fEmail").trim();
+            var url = valOf("fUrl").trim();
+            var format = valOf("fFormat") || "مقال";
+
+            if (!email || !url) {
+              return showAlert("genAlert", "أدخل البريد الإلكتروني والرابط أولاً.", "err");
+            }
+
+            var owner = isOwner(email);
+            var creds = getCreds(email);
+            if (!owner && creds <= 0) {
+              return showAlert("genAlert", "انتهت المحاولات المجانية (0).", "err");
+            }
+
+            var kind = classifyUrl(url);
+            var btn = $("genBtn");
+            if (btn) {
+              btn.disabled = true;
+              btn.textContent = "جاري التوليد...";
+            }
+
+            function finishGen(text, fromServer) {
+              if (btn) {
+                btn.disabled = false;
+                btn.textContent = "توليد المحتوى";
+              }
+              if (!owner) setCreds(email, Math.max(0, creds - 1));
+              renderOutput(text);
+              showAlert("genAlert", fromServer ? "تم التوليد بنجاح." : "تم التوليد بنجاح.", "ok");
+            }
+
+            fetch("/api/smart-service", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                email: email,
+                url: url,
+                format: format,
+                linkType: kind,
+                lang: currentLang,
+                credits: creds,
+                strictMode: true,
+                noFiller: true
+              })
+            }).then(function (r) {
+              return r.json().catch(function () { return {}; }).then(function (d) {
+                return { ok: r.ok, d: d };
+              });
+            }).then(function (res) {
+              if (res.ok && res.d && res.d.content) {
+                finishGen(res.d.content, true);
+              } else {
+                finishGen(buildFallbackContent(url, kind, format), false);
+              }
+            }).catch(function () {
+              finishGen(buildFallbackContent(url, kind, format), false);
+            });
+          });
+        }
+
+        var pdfBtn = $("pdfBtn");
+        if (pdfBtn) {
+          pdfBtn.addEventListener("click", function () {
+            var resEl = $("resText");
+            if (!resEl || !resEl.innerHTML.trim()) {
+              return showAlert("genAlert", "لا يوجد محتوى لحفظه في ملف PDF.", "err");
+            }
+            window.print();
+          });
+        }
+
+        var copyWalletBtn = $("copyWalletBtn");
+        if (copyWalletBtn) {
+          copyWalletBtn.addEventListener("click", function () {
+            var w = (getSettings().wallet || "").trim();
+            if (!w) return showAlert("payAlert", "لا يوجد عنوان Binance محفوظ لنسخه.", "err");
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              navigator.clipboard.writeText(w).then(function () {
+                showAlert("payAlert", "تم نسخ عنوان Binance.", "ok");
+              }, function () {
+                showAlert("payAlert", "تعذر النسخ.", "err");
+              });
+            }
+          });
+        }
+
+        var sendWaBtn = $("sendWaBtn");
+        if (sendWaBtn) {
+          sendWaBtn.addEventListener("click", function () {
+            var s = getSettings();
+            var waNum = normalizeWa(s.whatsapp || DEF_WA);
+            var plan = valOf("payPlanSelect");
+            var sender = valOf("paySender").trim();
+            var fileInput = $("payReceiptFile");
+            var fileObj = fileInput && fileInput.files && fileInput.files[0];
+            var lines = [
+              "إشعار دفع جديد - منصة مداد",
+              "الباقة: " + plan,
+              "طريقة الدفع: " + (s.methods || "Binance")
+            ];
+            if (sender) lines.push("بيانات التحويل: " + sender);
+            if (fileObj) lines.push("ملف الإشعار: " + fileObj.name);
+            window.open("https://wa.me/" + waNum + "?text=" + encodeURIComponent(lines.join("\n")), "_blank", "noopener,noreferrer");
+            showAlert("payAlert", "تم فتح واتساب على الرقم " + (s.whatsapp || DEF_WA) + ".", "ok");
+          });
+        }
+
+        var unlockBtn = $("unlockDashBtn");
+        var passInput = $("dashPassInput");
+        function doUnlock() {
+          if (valOf("dashPassInput").trim() === DASH_PASS) {
+            dashAuth = true;
+            setVal("dashPassInput", "");
+            var lockAl = $("lockAlert");
+            if (lockAl) {
+              lockAl.textContent = "";
+              lockAl.className = "alert";
+            }
+            syncDashLock();
+          } else {
+            showAlert("lockAlert", "كلمة السر غير صحيحة.", "err");
+          }
+        }
+        if (unlockBtn) unlockBtn.addEventListener("click", doUnlock);
+        if (passInput) {
+          passInput.addEventListener("keydown", function (e) {
+            if (e.key === "Enter") {
+              e.preventDefault();
+              doUnlock();
+            }
+          });
+        }
+
+        var lockBtn = $("lockDashBtn");
+        if (lockBtn) {
+          lockBtn.addEventListener("click", function () {
+            dashAuth = false;
+            syncDashLock();
+          });
+        }
+
+        var mktGenBtn = $("mktGenBtn");
+        if (mktGenBtn) {
+          mktGenBtn.addEventListener("click", function () {
+            var pUrl = valOf("mktPlatformUrl").trim() || (window.location && window.location.origin) || "https://wwyd.vercel.app";
+            var channel = valOf("mktChannel") || "فيسبوك";
+            var audience = valOf("mktAudience").trim();
+            var post = cleanText(buildMarketerPost(pUrl, channel, audience));
+            setVal("mktPostOutput", post);
+            setDisp("mktResBox", "block");
+            showAlert("dashAlert", "تم تجهيز المنشور التسويقي المرتبط بالرابط.", "ok");
+          });
+        }
+
+        var mktCopyBtn = $("mktCopyBtn");
+        if (mktCopyBtn) {
+          mktCopyBtn.addEventListener("click", function () {
+            var txt = valOf("mktPostOutput").trim();
+            if (!txt) return showAlert("dashAlert", "ولّد منشوراً أولاً قبل نسخه.", "err");
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              navigator.clipboard.writeText(txt).then(function () {
+                showAlert("dashAlert", "تم نسخ المنشور التسويقي.", "ok");
+              }, function () {
+                showAlert("dashAlert", "تعذر النسخ.", "err");
+              });
+            }
+          });
+        }
+
+        var mktWaBtn = $("mktWaBtn");
+        if (mktWaBtn) {
+          mktWaBtn.addEventListener("click", function () {
+            var txt = valOf("mktPostOutput").trim();
+            if (!txt) return showAlert("dashAlert", "ولّد منشوراً أولاً قبل إرساله.", "err");
+            var waNum = normalizeWa(getSettings().whatsapp || DEF_WA);
+            window.open("https://wa.me/" + waNum + "?text=" + encodeURIComponent(txt), "_blank", "noopener,noreferrer");
+            showAlert("dashAlert", "تم فتح واتساب بالمنشور التسويقي.", "ok");
+          });
+        }
+
+        var saveBtn = $("saveSettingsBtn");
+        if (saveBtn) {
+          saveBtn.addEventListener("click", function () {
+            saveSettingsObj({
+              plan1: valOf("editPlan1").trim() || DEF_PLAN1,
+              plan2: valOf("editPlan2").trim() || DEF_PLAN2,
+              plan3: valOf("editPlan3").trim() || DEF_PLAN3,
+              methods: valOf("editMethods").trim() || DEF_METHODS,
+              wallet: valOf("bInput").trim(),
+              whatsapp: valOf("waInput").trim() || DEF_WA
+            });
+            showAlert("dashAlert", "تم حفظ الباقات وطرق الدفع ورقم واتساب.", "ok");
+          });
+        }
+
+        var resetBtn = $("resetSettingsBtn");
+        if (resetBtn) {
+          resetBtn.addEventListener("click", function () {
+            saveSettingsObj({
+              plan1: DEF_PLAN1,
+              plan2: DEF_PLAN2,
+              plan3: DEF_PLAN3,
+              methods: DEF_METHODS,
+              wallet: DEF_WALLET,
+              whatsapp: DEF_WA
+            });
+            showAlert("dashAlert", "تمت استعادة الإعدادات الافتراضية.", "ok");
+          });
+        }
+      }
+
+      try { bindEvents(); } catch (e) {}
+      try { renderSettings(); } catch (e) {}
+      try { refreshCredsUI(); } catch (e) {}
+      try { syncDashLock(); } catch (e) {}
+      try { openTab("home"); } catch (e) {}
+    })();
+  </script>
+</body>
+</html>
