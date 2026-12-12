@@ -300,4 +300,60 @@
           <div class="field">
             <label for="fUrl">رابط الفيديو أو المقال</label>
             <input id="fUrl" type="url" placeholder="https://..." required>
- 
+          </div>
+          <div class="field">
+            <label for="fFormat">الصيغة</label>
+            <select id="fFormat">
+              <option value="مقال">مقال</option>
+              <option value="ملخص نقاط">ملخص نقاط</option>
+              <option value="منشور سوشيال ميديا">منشور سوشيال ميديا</option>
+              <option value="سكربت فيديو">سكربت فيديو</option>
+            </select>
+          </div>
+          <p id="fHint" class="hint">أدخل بريدك لعرض رصيدك وخطتك.</p>
+          <div class="action-right">
+            <button type="submit" id="genBtn" class="main-btn">توليد المحتوى</button>
+          </div>
+          <div id="genAlert" class="alert"></div>
+        </form>
+
+        <div id="resBox" class="card">
+          <h2>النتيجة</h2>
+          <div id="resText" class="out-box"></div>
+          <div class="row-start" style="margin-top:12px;">
+            <button type="button" id="pdfBtn" class="main-btn" onclick="medadSavePdf()">حفظ في ملف PDF</button>
+          </div>
+        </div>
+      </main>
+
+      <section id="t-plans" class="card tab-panel">
+        <h2>الباقات والدفع</h2>
+        <div id="plansList"></div>
+        <div class="plan-item">
+          <h3>طرق الدفع المعتمدة</h3>
+          <p class="hint" id="payMethodsView" style="margin-bottom:6px;">Binance (محفظة / Pay ID)</p>
+          <div id="bView" class="wallet-box">لم يتم حفظ عنوان Binance بعد.</div>
+          <div class="row-start" style="margin-top:10px;">
+            <button type="button" class="ghost-btn" onclick="medadCopyWallet()">نسخ عنوان Binance</button>
+          </div>
+        </div>
+        <div class="plan-item">
+          <h3>رفع إشعار الدفع عبر واتساب</h3>
+          <p class="hint" id="waTargetView">رقم واتساب الاستلام: 0115211181</p>
+          <div class="field">
+            <label for="payPlanSelect">الباقة المختارة</label>
+            <select id="payPlanSelect"></select>
+          </div>
+          <div class="field">
+            <label for="paySender">بيانات التحويل أو الملاحظة</label>
+            <input id="paySender" type="text" placeholder="اسم المرسل أو رقم العملية">
+          </div>
+          <div class="field">
+            <label for="payReceiptFile">صورة إشعار الدفع (اختياري)</label>
+            <input id="payReceiptFile" type="file" accept="image/*">
+          </div>
+          <div class="row-start">
+            <button type="button" class="main-btn" onclick="medadSendWa()">إرسال الإشعار إلى واتساب</button>
+          </div>
+        </div>
+        <div id="pay
