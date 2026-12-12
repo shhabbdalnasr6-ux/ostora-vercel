@@ -1,688 +1,462 @@
-<!doctype html>
-<html lang="ar" dir="rtl">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>مداد</title>
-  <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: system-ui, -apple-system, sans-serif;
-      background: radial-gradient(circle at 80% 0%, rgba(251, 191, 36, 0.14), transparent 45%),
-                  radial-gradient(circle at 15% 15%, rgba(45, 212, 191, 0.12), transparent 42%),
-                  #060913;
-      color: #f8fafc;
-      min-height: 100vh;
-      font-size: 16px;
-      line-height: 1.7;
+const OWNER_EMAIL = "shhabbdalnasr6@gmail.com";
+
+function decodeEntities(str) {
+  return String(str || "")
+    .replace(/&amp;/g, "&")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/&nbsp;/g, " ")
+    .replace(/&#(\d+);/g, (_, n) => String.fromCharCode(Number(n)))
+    .replace(/\\u0026/g, "&")
+    .replace(/\\n/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function cleanJsonStringField(rawMatch) {
+  if (!rawMatch) return "";
+  try {
+    return JSON.parse(`"${rawMatch}"`).replace(/\s+/g, " ").trim();
+  } catch {
+    return decodeEntities(rawMatch);
+  }
+}
+
+function classifyYoutubeUrl(urlObj) {
+  const host = urlObj.hostname.replace(/^www\./, "").toLowerCase();
+  const path = urlObj.pathname || "/";
+
+  if (host === "youtu.be") {
+    const vid = path.replace(/^\/+/, "").split("/")[0] || "";
+    return vid ? { kind: "video", videoId: vid } : { kind: "unknown" };
+  }
+
+  if (host.endsWith("youtube.com")) {
+    if (path === "/watch" && urlObj.searchParams.get("v")) {
+      return { kind: "video", videoId: urlObj.searchParams.get("v") };
     }
-    .wrap { max-width: 720px; margin: 0 auto; padding: 14px 14px 64px; }
-
-    #screenLang { display: block; padding-top: 32px; text-align: center; }
-    .lang-title { font-size: 2rem; font-weight: 800; color: #fbbf24; margin-bottom: 8px; }
-    .lang-sub { color: #94a3b8; margin-bottom: 20px; font-size: 0.95rem; }
-    .lang-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-    .lang-btn {
-      background: #0d1324;
-      color: #f8fafc;
-      border: 1px solid rgba(251, 191, 36, 0.25);
-      border-radius: 14px;
-      padding: 18px 12px;
-      font: inherit;
-      cursor: pointer;
+    const vidMatch = path.match(/^\/(?:shorts|embed|live)\/([^/?#]+)/);
+    if (vidMatch) {
+      return { kind: "video", videoId: vidMatch[1] };
     }
-    .lang-btn * { pointer-events: none; }
-    .lang-btn strong { display: block; font-size: 1.08rem; margin-bottom: 4px; }
-    .lang-btn span { color: #2dd4bf; font-size: 0.9rem; font-weight: 600; }
-
-    #screenApp { display: none; }
-
-    header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-      padding-bottom: 12px;
-      margin-bottom: 20px;
-      border-bottom: 1px solid rgba(251, 191, 36, 0.2);
-      overflow-x: auto;
-      white-space: nowrap;
+    if (/^\/@[^/?#]+/.test(path) || /^\/(?:channel|c|user)\/[^/?#]+/.test(path)) {
+      return { kind: "channel" };
     }
-    .top-row {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-wrap: nowrap;
-      width: 100%;
+  }
+
+  return { kind: "unknown" };
+}
+
+async function fetchWithTimeout(url, options, ms) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), ms);
+  try {
+    return await fetch(url, { ...(options || {}), signal: controller.signal });
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function extractVideoSource(urlObj, videoId) {
+  let title = "";
+  let author = "";
+  let description = "";
+  let transcript = "";
+
+  try {
+    const oembedRes = await fetchWithTimeout(
+      `https://www.youtube.com/oembed?url=${encodeURIComponent(`https://www.youtube.com/watch?v=${videoId}`)}&format=json`,
+      {},
+      2000
+    );
+    if (oembedRes.ok) {
+      const oData = await oembedRes.json();
+      title = decodeEntities(oData.title || "");
+      author = decodeEntities(oData.author_name || "");
     }
-    .brand {
-      font-size: 1.2rem;
-      font-weight: 800;
-      color: #fbbf24;
-      margin-inline-start: auto;
-      padding-inline-start: 6px;
-      flex-shrink: 0;
-    }
+  } catch {}
 
-    button {
-      font: inherit;
-      cursor: pointer;
-      border: none;
-      border-radius: 10px;
-      padding: 8px 11px;
-      font-weight: 600;
-      flex-shrink: 0;
-    }
-    .tab-btn {
-      background: #0d1324;
-      color: #e2e8f0;
-      border: 1px solid rgba(148, 163, 184, 0.25);
-      font-size: 0.84rem;
-    }
-    .tab-btn.active {
-      background: linear-gradient(135deg, #fbbf24, #d97706);
-      color: #060913;
-      border-color: #fbbf24;
-      font-weight: 700;
-    }
-    .main-btn {
-      background: linear-gradient(135deg, #fbbf24, #f59e0b);
-      color: #060913;
-      padding: 11px 22px;
-      font-weight: 800;
-      border: 1px solid #fde68a;
-    }
-    .main-btn:disabled { opacity: 0.6; cursor: not-allowed; }
-    .ghost-btn {
-      background: #131c33;
-      color: #f8fafc;
-      border: 1px solid rgba(45, 212, 191, 0.35);
-      font-size: 0.88rem;
-    }
-
-    h1 { font-size: 1.85rem; line-height: 1.25; color: #fff; margin-bottom: 8px; }
-    h2 { font-size: 1.2rem; color: #fbbf24; margin-bottom: 10px; }
-    h3 { font-size: 1rem; color: #fff; margin-bottom: 4px; }
-    .sub { color: #94a3b8; margin-bottom: 18px; font-size: 0.95rem; }
-
-    .card {
-      background: rgba(13, 19, 36, 0.92);
-      border: 1px solid rgba(251, 191, 36, 0.2);
-      border-radius: 16px;
-      padding: 18px;
-      margin-bottom: 14px;
-    }
-    .field { margin-bottom: 14px; }
-    label { display: block; margin-bottom: 6px; font-weight: 600; font-size: 0.94rem; color: #f1f5f9; }
-    input, select {
-      width: 100%;
-      background: #080d1a;
-      color: #fff;
-      border: 1px solid rgba(45, 212, 191, 0.28);
-      border-radius: 10px;
-      padding: 11px 12px;
-      font: inherit;
-    }
-    input:focus, select:focus {
-      outline: none;
-      border-color: #fbbf24;
-    }
-    .hint { color: #94a3b8; font-size: 0.9rem; margin-bottom: 10px; }
-
-    .action-right {
-      display: flex;
-      justify-content: flex-start;
-      margin-top: 10px;
-    }
-    html[dir="ltr"] .action-right {
-      justify-content: flex-end;
-    }
-
-    .row-start { display: flex; justify-content: flex-start; gap: 8px; flex-wrap: wrap; }
-    .plan-item {
-      background: #080d1a;
-      border: 1px solid rgba(251, 191, 36, 0.18);
-      border-radius: 12px;
-      padding: 12px;
-      margin-bottom: 10px;
-    }
-    .wallet-box {
-      margin-top: 8px;
-      padding: 10px;
-      border-radius: 8px;
-      background: #060913;
-      border: 1px dashed #2dd4bf;
-      color: #99f6e4;
-      font-family: monospace;
-      word-break: break-all;
-      font-size: 0.88rem;
-    }
-    .alert { display: none; margin-top: 12px; padding: 10px 12px; border-radius: 10px; font-size: 0.9rem; }
-    .alert.err { display: block; background: #450a0a; color: #fecaca; border: 1px solid #991b1b; }
-    .alert.ok { display: block; background: #042f2e; color: #99f6e4; border: 1px solid #0d9488; }
-    .out-box {
-      white-space: pre-wrap;
-      background: #080d1a;
-      border: 1px solid rgba(45, 212, 191, 0.25);
-      border-radius: 12px;
-      padding: 14px;
-      margin-top: 8px;
-    }
-
-    .tab-panel { display: none; }
-    .tab-panel.active-panel { display: block; }
-    #resBox { display: none; }
-    #dashLocked { display: block; }
-    #dashUnlocked { display: none; }
-  </style>
-  <script>
-    window.__medadLang = "ar";
-    window.__medadEntered = false;
-
-    function applyScreenState() {
-      var l = document.getElementById("screenLang");
-      var a = document.getElementById("screenApp");
-      if (window.__medadEntered) {
-        if (l) l.style.display = "none";
-        if (a) a.style.display = "block";
-      } else {
-        if (a) a.style.display = "none";
-        if (l) l.style.display = "block";
-      }
-    }
-
-    function openMedadApp(lang) {
-      window.__medadLang = lang || "ar";
-      window.__medadEntered = true;
-      document.documentElement.lang = window.__medadLang;
-      document.documentElement.dir = window.__medadLang === "ar" ? "rtl" : "ltr";
-      applyScreenState();
-      try { window.scrollTo(0, 0); } catch (e) {}
-    }
-
-    function showMedadLangScreen() {
-      window.__medadEntered = false;
-      applyScreenState();
-      try { window.scrollTo(0, 0); } catch (e) {}
-    }
-  </script>
-</head>
-<body>
-  <div class="wrap">
-    <section id="screenLang">
-      <div class="lang-title">اختر لغتك</div>
-      <div class="lang-sub">Choose your language • Choisissez • Elige</div>
-      <div class="lang-grid">
-        <button type="button" class="lang-btn" onclick="openMedadApp('ar')"><strong>العربية</strong><span>أهلاً بك</span></button>
-        <button type="button" class="lang-btn" onclick="openMedadApp('en')"><strong>English</strong><span>Welcome</span></button>
-        <button type="button" class="lang-btn" onclick="openMedadApp('fr')"><strong>Français</strong><span>Bienvenue</span></button>
-        <button type="button" class="lang-btn" onclick="openMedadApp('es')"><strong>Español</strong><span>Bienvenido</span></button>
-      </div>
-    </section>
-
-    <div id="screenApp">
-      <header>
-        <div class="top-row">
-          <button type="button" class="tab-btn active" data-t="home" onclick="medadOpenTab('home')">الرئيسية</button>
-          <button type="button" class="tab-btn" data-t="plans" onclick="medadOpenTab('plans')">الباقات</button>
-          <button type="button" class="tab-btn" data-t="dash" onclick="medadOpenTab('dash')">لوحة التحكم</button>
-          <button type="button" class="tab-btn" onclick="showMedadLangScreen()">اللغة</button>
-          <span class="brand">مداد</span>
-        </div>
-      </header>
-
-      <main id="t-home" class="tab-panel active-panel">
-        <h1>فيديو واحد، أربعة أشكال من المحتوى</h1>
-        <p class="sub">الصق رابط يوتيوب أو مقال واختر الصيغة التي تريد نشرها.</p>
-
-        <form id="genForm" class="card" onsubmit="medadSubmitGen(event)">
-          <div class="field">
-            <label for="fEmail">البريد الإلكتروني</label>
-            <input id="fEmail" type="email" placeholder="you@example.com" oninput="medadRefreshState()" required>
-          </div>
-          <div class="field">
-            <label for="fUrl">رابط الفيديو أو المقال</label>
-            <input id="fUrl" type="url" placeholder="https://..." required>
-          </div>
-          <div class="field">
-            <label for="fFormat">الصيغة</label>
-            <select id="fFormat">
-              <option value="مقال">مقال</option>
-              <option value="ملخص نقاط">ملخص نقاط</option>
-              <option value="منشور سوشيال ميديا">منشور سوشيال ميديا</option>
-              <option value="سكربت فيديو">سكربت فيديو</option>
-            </select>
-          </div>
-          <p id="fHint" class="hint">أدخل بريدك لعرض رصيدك وخطتك.</p>
-          <div class="action-right">
-            <button type="submit" id="genBtn" class="main-btn">توليد المحتوى</button>
-          </div>
-          <div id="genAlert" class="alert"></div>
-        </form>
-
-        <div id="resBox" class="card">
-          <h2>النتيجة</h2>
-          <div id="resText" class="out-box"></div>
-          <button type="button" class="tab-btn" style="margin-top:10px;" onclick="medadCopyText()">نسخ النص</button>
-        </div>
-      </main>
-
-      <section id="t-plans" class="card tab-panel">
-        <h2>الباقات والدفع</h2>
-        <div id="plansList"></div>
-        <div class="plan-item">
-          <h3>طرق الدفع المعتمدة</h3>
-          <p class="hint" id="payMethodsView" style="margin-bottom:6px;">Binance (محفظة / Pay ID)</p>
-          <div id="bView" class="wallet-box">لم يتم حفظ عنوان Binance بعد.</div>
-          <div class="row-start" style="margin-top:10px;">
-            <button type="button" class="ghost-btn" onclick="medadCopyWallet()">نسخ عنوان Binance</button>
-          </div>
-        </div>
-        <div class="plan-item">
-          <h3>رفع إشعار الدفع عبر واتساب</h3>
-          <p class="hint" id="waTargetView">رقم واتساب الاستلام: 0115211181</p>
-          <div class="field">
-            <label for="payPlanSelect">الباقة المختارة</label>
-            <select id="payPlanSelect"></select>
-          </div>
-          <div class="field">
-            <label for="paySender">بيانات التحويل أو الملاحظة</label>
-            <input id="paySender" type="text" placeholder="اسم المرسل أو رقم العملية">
-          </div>
-          <div class="field">
-            <label for="payReceiptFile">صورة إشعار الدفع (اختياري)</label>
-            <input id="payReceiptFile" type="file" accept="image/*">
-          </div>
-          <div class="row-start">
-            <button type="button" class="main-btn" onclick="medadSendWa()">إرسال الإشعار إلى واتساب</button>
-          </div>
-        </div>
-        <div id="payAlert" class="alert"></div>
-      </section>
-
-      <section id="t-dash" class="card tab-panel">
-        <h2>لوحة التحكم</h2>
-        <div id="dashLocked" class="plan-item">
-          <h3>إدخال كلمة السر لفتح لوحة التحكم</h3>
-          <div class="field">
-            <label for="dashPassInput">كلمة السر</label>
-            <input id="dashPassInput" type="password" placeholder="أدخل كلمة السر">
-          </div>
-          <div class="row-start">
-            <button type="button" class="main-btn" onclick="medadUnlockDash()">دخول لوحة التحكم</button>
-          </div>
-          <div id="lockAlert" class="alert"></div>
-        </div>
-
-        <div id="dashUnlocked">
-          <p id="dInfo" class="hint">أدخل بريدك لعرض رصيدك وخطتك.</p>
-          <div class="plan-item">
-            <h3>تعديل الباقات وطرق الدفع وواتساب الإشعارات</h3>
-            <div class="field">
-              <label for="editPlan1">الباقة الأولى</label>
-              <input id="editPlan1" type="text">
-            </div>
-            <div class="field">
-              <label for="editPlan2">الباقة الثانية</label>
-              <input id="editPlan2" type="text">
-            </div>
-            <div class="field">
-              <label for="editPlan3">الباقة الثالثة</label>
-              <input id="editPlan3" type="text">
-            </div>
-            <div class="field">
-              <label for="editMethods">طرق الدفع</label>
-              <input id="editMethods" type="text">
-            </div>
-            <div class="field">
-              <label for="bInput">عنوان محفظة Binance أو Pay ID</label>
-              <input id="bInput" type="text">
-            </div>
-            <div class="field">
-              <label for="waInput">رقم واتساب لاستلام إشعارات الدفع</label>
-              <input id="waInput" type="text">
-            </div>
-            <div class="row-start">
-              <button type="button" class="main-btn" onclick="medadSaveSettings()">حفظ التعديلات</button>
-              <button type="button" class="ghost-btn" onclick="medadResetSettings()">استعادة الافتراضي</button>
-              <button type="button" class="ghost-btn" onclick="medadLockDash()">قفل لوحة التحكم</button>
-            </div>
-          </div>
-          <p class="hint" style="margin-bottom:0;">التجربة المجانية الدائمة مفعّلة حصرياً لبريد <strong>shhabbdalnasr6@gmail.com</strong> فقط.</p>
-          <div id="dashAlert" class="alert"></div>
-        </div>
-      </section>
-    </div>
-  </div>
-
-  <script>
-    (function () {
-      var OWNER = "shhabbdalnasr6@gmail.com";
-      var DASH_PASS = "aA@56780";
-      var DEF_PLAN1 = "الباقة المجانية (Free) — 0$ (3 محاولات مجانية)";
-      var DEF_PLAN2 = "باقة صناع المحتوى — 9$ / شهرياً عبر Binance";
-      var DEF_PLAN3 = "الباقة المفتوحة — 19$ / شهرياً عبر Binance";
-      var DEF_METHODS = "Binance (محفظة USDT / Pay ID)";
-      var DEF_WALLET = "";
-      var DEF_WA = "0115211181";
-
-      var mem = {};
-      var dashAuth = false;
-
-      function readS(k) {
-        try { if (window.localStorage) return window.localStorage.getItem(k); } catch (e) {}
-        return Object.prototype.hasOwnProperty.call(mem, k) ? mem[k] : null;
-      }
-
-      function writeS(k, v) {
-        mem[k] = String(v);
-        try { if (window.localStorage) window.localStorage.setItem(k, String(v)); } catch (e) {}
-      }
-
-      function syncDashLock() {
-        var l = document.getElementById("dashLocked");
-        var u = document.getElementById("dashUnlocked");
-        if (l) l.style.display = dashAuth ? "none" : "block";
-        if (u) u.style.display = dashAuth ? "block" : "none";
-      }
-
-      window.medadOpenTab = function (name) {
-        if (window.__medadEntered) applyScreenState();
-        var tabs = document.querySelectorAll(".tab-btn[data-t]");
-        for (var i = 0; i < tabs.length; i++) {
-          if (tabs[i].getAttribute("data-t") === name) tabs[i].classList.add("active");
-          else tabs[i].classList.remove("active");
+  try {
+    const pageRes = await fetchWithTimeout(
+      `https://www.youtube.com/watch?v=${encodeURIComponent(videoId)}&hl=ar`,
+      {
+        headers: {
+          "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/124.0 Safari/537.36",
+          "Accept-Language": "ar,en;q=0.9"
         }
-        var panels = document.querySelectorAll(".tab-panel");
-        for (var j = 0; j < panels.length; j++) {
-          if (panels[j].id === "t-" + name) {
-            panels[j].classList.add("active-panel");
-            panels[j].style.display = "block";
-          } else {
-            panels[j].classList.remove("active-panel");
-            panels[j].style.display = "none";
-          }
-        }
-        if (name === "dash") syncDashLock();
-      };
-
-      function setAlert(id, text, type) {
-        var el = document.getElementById(id);
-        if (!el) return;
-        el.textContent = text;
-        el.className = "alert " + (type || "ok");
+      },
+      3200
+    );
+    if (pageRes.ok) {
+      const html = await pageRes.text();
+      if (!title) {
+        const ogT = html.match(/<meta[^>]+property=["']og:title["'][^>]+content=["']([^"']+)["']/i)?.[1];
+        if (ogT) title = decodeEntities(ogT);
       }
+      const descMatch = html.match(/"shortDescription":"((?:\\.|[^"\\])*)"/);
+      if (descMatch) description = cleanJsonStringField(descMatch[1]);
 
-      window.medadUnlockDash = function () {
-        var val = document.getElementById("dashPassInput").value;
-        if (val === DASH_PASS) {
-          dashAuth = true;
-          document.getElementById("dashPassInput").value = "";
-          document.getElementById("lockAlert").className = "alert";
-          syncDashLock();
-        } else {
-          setAlert("lockAlert", "كلمة السر غير صحيحة.", "err");
-        }
-      };
-
-      window.medadLockDash = function () {
-        dashAuth = false;
-        syncDashLock();
-      };
-
-      function getS() {
-        var out = {
-          plan1: DEF_PLAN1,
-          plan2: DEF_PLAN2,
-          plan3: DEF_PLAN3,
-          methods: DEF_METHODS,
-          wallet: DEF_WALLET,
-          whatsapp: DEF_WA
-        };
+      const tracksMatch = html.match(/"captionTracks":(\[[\s\S]*?\])/);
+      if (tracksMatch) {
         try {
-          var raw = readS("medad_settings_v100");
-          if (raw) {
-            var p = JSON.parse(raw);
-            if (p && typeof p === "object") {
-              if (p.plan1) out.plan1 = p.plan1;
-              if (p.plan2) out.plan2 = p.plan2;
-              if (p.plan3) out.plan3 = p.plan3;
-              if (p.methods) out.methods = p.methods;
-              if (typeof p.wallet === "string") out.wallet = p.wallet;
-              if (p.whatsapp) out.whatsapp = p.whatsapp;
+          const tracks = JSON.parse(tracksMatch[1]);
+          const chosen =
+            tracks.find((t) => String(t.languageCode || "").startsWith("ar")) ||
+            tracks.find((t) => String(t.languageCode || "").startsWith("en")) ||
+            tracks[0];
+          if (chosen && chosen.baseUrl) {
+            const capRes = await fetchWithTimeout(chosen.baseUrl, {}, 2500);
+            if (capRes.ok) {
+              const xml = await capRes.text();
+              transcript = Array.from(xml.matchAll(/<text[^>]*>([\s\S]*?)<\/text>/g))
+                .map((m) => decodeEntities(m[1]))
+                .join(" ")
+                .replace(/\s+/g, " ")
+                .trim();
             }
           }
-        } catch (e) {}
-        return out;
+        } catch {}
       }
+    }
+  } catch {}
 
-      function saveS(obj) {
-        writeS("medad_settings_v100", JSON.stringify(obj));
-        renderSettings();
-      }
+  const sourceText = [
+    title ? `عنوان الفيديو: ${title}` : "",
+    author ? `اسم القناة: ${author}` : "",
+    description ? `وصف الفيديو: ${description.slice(0, 2500)}` : "",
+    transcript ? `نص الفيديو المفرغ: ${transcript.slice(0, 7500)}` : ""
+  ]
+    .filter(Boolean)
+    .join("\n\n");
 
-      function normalizeWa(num) {
-        var digits = String(num || "").replace(/\D+/g, "");
-        if (!digits) return "249115211181";
-        if (digits.indexOf("0") === 0 && digits.length === 10) return "249" + digits.slice(1);
-        return digits;
-      }
+  if (!sourceText) {
+    return { ok: false, error: "تعذر الوصول إلى بيانات الفيديو. تأكد أن الفيديو عام وليس خاصاً." };
+  }
 
-      function renderSettings() {
-        var s = getS();
-        document.getElementById("editPlan1").value = s.plan1;
-        document.getElementById("editPlan2").value = s.plan2;
-        document.getElementById("editPlan3").value = s.plan3;
-        document.getElementById("editMethods").value = s.methods;
-        document.getElementById("bInput").value = s.wallet;
-        document.getElementById("waInput").value = s.whatsapp || DEF_WA;
+  return { ok: true, sourceText };
+}
 
-        document.getElementById("payMethodsView").textContent = "طرق الدفع: " + (s.methods || "Binance");
-        document.getElementById("bView").textContent = s.wallet
-          ? "عنوان / Pay ID الخاص بـ Binance: " + s.wallet
-          : "لم يتم حفظ عنوان Binance بعد.";
-        document.getElementById("waTargetView").textContent = "رقم واتساب الاستلام: " + (s.whatsapp || DEF_WA);
+async function extractChannelSource(targetUrl) {
+  let channelName = "";
+  let aboutText = "";
+  const recentTitles = [];
 
-        var plans = [s.plan1, s.plan2, s.plan3].filter(Boolean);
-        var listEl = document.getElementById("plansList");
-        var selEl = document.getElementById("payPlanSelect");
-        listEl.innerHTML = "";
-        selEl.innerHTML = "";
+  try {
+    const res = await fetchWithTimeout(
+      targetUrl,
+      {
+        headers: {
+          "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/124.0 Safari/537.36",
+          "Accept-Language": "ar,en;q=0.9"
+        }
+      },
+      3500
+    );
+    if (res.ok) {
+      const html = await res.text();
+      channelName = decodeEntities(
+        html.match(/<meta[^>]+property=["']og:title["'][^>]+content=["']([^"']+)["']/i)?.[1] ||
+          html.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1] ||
+          ""
+      );
+      const descM =
+        html.match(/"description":"((?:\\.|[^"\\])*)"/)?.[1] ||
+        html.match(/<meta[^>]+name=["']description["'][^>]+content=["']([^"']+)["']/i)?.[1] ||
+        "";
+      aboutText = cleanJsonStringField(descM);
 
-        for (var idx = 0; idx < plans.length; idx++) {
-          var pText = plans[idx];
-          var opt = document.createElement("option");
-          opt.value = pText;
-          opt.textContent = pText;
-          selEl.appendChild(opt);
-
-          var box = document.createElement("div");
-          box.className = "plan-item";
-          var title = document.createElement("h3");
-          title.textContent = pText;
-          var btn = document.createElement("button");
-          btn.type = "button";
-          btn.className = idx === 0 ? "ghost-btn" : "main-btn";
-          btn.style.marginTop = "8px";
-          btn.textContent = "اختيار هذه الباقة";
-          btn.onclick = (function (txt) {
-            return function () {
-              selEl.value = txt;
-              var w = getS().wallet;
-              setAlert("payAlert", w ? txt + " — حوّل إلى Binance: " + w + " ثم أرسل الإشعار أدناه." : txt + " — أرسل إشعار الدفع أدناه.", "ok");
-            };
-          })(pText);
-          box.appendChild(title);
-          box.appendChild(btn);
-          listEl.appendChild(box);
+      const titleMatches = Array.from(html.matchAll(/"title":\{"runs":\[\{"text":"((?:\\.|[^"\\])*)"\}/g));
+      for (const m of titleMatches) {
+        const t = cleanJsonStringField(m[1]);
+        if (t && t.length > 4 && !recentTitles.includes(t)) {
+          recentTitles.push(t);
+          if (recentTitles.length >= 12) break;
         }
       }
+    }
+  } catch {}
 
-      window.medadSaveSettings = function () {
-        saveS({
-          plan1: document.getElementById("editPlan1").value.trim() || DEF_PLAN1,
-          plan2: document.getElementById("editPlan2").value.trim() || DEF_PLAN2,
-          plan3: document.getElementById("editPlan3").value.trim() || DEF_PLAN3,
-          methods: document.getElementById("editMethods").value.trim() || DEF_METHODS,
-          wallet: document.getElementById("bInput").value.trim(),
-          whatsapp: document.getElementById("waInput").value.trim() || DEF_WA
-        });
-        setAlert("dashAlert", "تم حفظ الباقات وطرق الدفع ورقم واتساب.", "ok");
-      };
+  const sourceText = [
+    channelName ? `اسم القناة: ${channelName}` : "",
+    aboutText ? `نبذة القناة: ${aboutText.slice(0, 2500)}` : "",
+    recentTitles.length ? `عناوين ظاهرة على القناة:\n- ${recentTitles.join("\n- ")}` : ""
+  ]
+    .filter(Boolean)
+    .join("\n\n");
 
-      window.medadResetSettings = function () {
-        saveS({
-          plan1: DEF_PLAN1,
-          plan2: DEF_PLAN2,
-          plan3: DEF_PLAN3,
-          methods: DEF_METHODS,
-          wallet: DEF_WALLET,
-          whatsapp: DEF_WA
-        });
-        setAlert("dashAlert", "تمت استعادة الإعدادات الافتراضية.", "ok");
-      };
+  if (!sourceText) {
+    return { ok: false, error: "تعذر الوصول إلى معلومات القناة من الرابط." };
+  }
 
-      window.medadCopyWallet = function () {
-        var w = (getS().wallet || "").trim();
-        if (!w) return setAlert("payAlert", "لا يوجد عنوان Binance محفوظ لنسخه.", "err");
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(w).then(function () {
-            setAlert("payAlert", "تم نسخ عنوان Binance.", "ok");
-          }, function () {
-            setAlert("payAlert", "تعذر النسخ.", "err");
-          });
+  return { ok: true, sourceText };
+}
+
+async function extractSiteSource(targetUrl) {
+  try {
+    const res = await fetchWithTimeout(
+      targetUrl,
+      {
+        headers: {
+          "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/124.0 Safari/537.36",
+          "Accept-Language": "ar,en;q=0.9"
         }
-      };
+      },
+      3500
+    );
+    if (!res.ok) {
+      return { ok: false, error: `تعذر فتح الرابط (رمز الاستجابة ${res.status}).` };
+    }
+    const html = await res.text();
+    const title = decodeEntities(
+      html.match(/<meta[^>]+property=["']og:title["'][^>]+content=["']([^"']+)["']/i)?.[1] ||
+        html.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1] ||
+        ""
+    );
+    const metaDesc = decodeEntities(
+      html.match(/<meta[^>]+name=["']description["'][^>]+content=["']([^"']+)["']/i)?.[1] ||
+        html.match(/<meta[^>]+property=["']og:description["'][^>]+content=["']([^"']+)["']/i)?.[1] ||
+        ""
+    );
 
-      window.medadSendWa = function () {
-        var s = getS();
-        var waNum = normalizeWa(s.whatsapp || DEF_WA);
-        var plan = document.getElementById("payPlanSelect").value || "";
-        var sender = document.getElementById("paySender").value.trim();
-        var fileInput = document.getElementById("payReceiptFile");
-        var fileObj = fileInput && fileInput.files && fileInput.files[0];
-        var fileNote = fileObj ? " (ملف الإشعار: " + fileObj.name + " - أرفقه في محادثة واتساب)" : "";
+    const cleaned = html
+      .replace(/<script[\s\S]*?<\/script>/gi, " ")
+      .replace(/<style[\s\S]*?<\/style>/gi, " ")
+      .replace(/<nav[\s\S]*?<\/nav>/gi, " ")
+      .replace(/<footer[\s\S]*?<\/footer>/gi, " ");
 
-        var lines = [
-          "إشعار دفع جديد - منصة مداد",
-          "الباقة: " + plan,
-          "طريقة الدفع: " + (s.methods || "Binance")
-        ];
-        if (sender) lines.push("بيانات التحويل: " + sender);
-        if (fileNote) lines.push(fileNote);
+    const items = Array.from(
+      cleaned.matchAll(/<(?:h1|h2|h3|p|li|a)[^>]*>([\s\S]*?)<\/(?:h1|h2|h3|p|li|a)>/gi)
+    )
+      .map((m) => decodeEntities(m[1].replace(/<[^>]+>/g, " ")))
+      .filter((t) => t.length >= 15 && t.length <= 320);
 
-        var url = "https://wa.me/" + waNum + "?text=" + encodeURIComponent(lines.join("\n"));
-        window.open(url, "_blank", "noopener,noreferrer");
-        setAlert("payAlert", "تم فتح واتساب على الرقم " + (s.whatsapp || DEF_WA) + ".", "ok");
-      };
+    const unique = Array.from(new Set(items)).slice(0, 35);
+    const bodySnippet = unique.join("\n").slice(0, 6500);
 
-      function isOwner(email) {
-        return String(email || "").trim().toLowerCase() === OWNER.toLowerCase();
-      }
+    if (!title && !metaDesc && !bodySnippet) {
+      return { ok: false, error: "تعذر استخراج معلومات واضحة من هذا الرابط." };
+    }
 
-      function credKey(email) {
-        return "medad_c_v100_" + encodeURIComponent(String(email || "guest").trim().toLowerCase() || "guest");
-      }
+    const sourceText = [
+      title ? `عنوان الصفحة: ${title}` : "",
+      metaDesc ? `وصف الصفحة: ${metaDesc}` : "",
+      bodySnippet ? `محتوى ظاهر في الصفحة:\n${bodySnippet}` : ""
+    ]
+      .filter(Boolean)
+      .join("\n\n");
 
-      function getCreds(email) {
-        if (isOwner(email)) return 999999;
-        var k = credKey(email);
-        var raw = readS(k);
-        if (raw === null) {
-          writeS(k, "3");
-          return 3;
-        }
-        var n = Number(raw);
-        return isFinite(n) && n >= 0 ? Math.floor(n) : 3;
-      }
+    return { ok: true, sourceText };
+  } catch {
+    return { ok: false, error: "تعذر الوصول إلى الرابط. تأكد من صحته واتصاله." };
+  }
+}
 
-      function setCreds(email, val) {
-        if (isOwner(email)) return;
-        writeS(credKey(email), String(Math.max(0, Math.floor(Number(val) || 0))));
-        window.medadRefreshState();
-      }
+function cleanGeneratedOutput(text) {
+  let out = String(text || "").trim();
+  const lines = out.split("\n");
 
-      window.medadRefreshState = function () {
-        var em = document.getElementById("fEmail").value.trim();
-        var owner = isOwner(em);
-        var cText = owner ? "دائم (للأبد)" : String(getCreds(em));
-        var pText = owner ? "VIP دائم (خاص بالمالك)" : "Free";
-        var line = em ? "البريد: " + em + " | المحاولات المتبقية: " + cText + " | الخطة: " + pText : "أدخل بريدك لعرض رصيدك وخطتك.";
-        document.getElementById("fHint").textContent = line;
-        document.getElementById("dInfo").textContent = line;
-      };
+  while (lines.length > 0) {
+    const first = lines[0].replace(/[*#>\-_]/g, "").trim();
+    if (
+      !first ||
+      /^(أهلاً|اهلا|مرحباً|مرحبا|بصفتي|يسعدني|بناءً على|بناء على|فيما يلي|إليك|اليك|تنويه|ملاحظة|نظراً|نظرا|تم إعداد|هذا المقال|هذا المنشور|هذا التقرير)/i.test(
+        first
+      )
+    ) {
+      lines.shift();
+    } else {
+      break;
+    }
+  }
 
-      window.medadSubmitGen = function (e) {
-        if (e && e.preventDefault) e.preventDefault();
-        window.__medadEntered = true;
-        applyScreenState();
+  while (lines.length > 0) {
+    const last = lines[lines.length - 1].replace(/[*#>\-_]/g, "").trim();
+    if (
+      !last ||
+      /^(ملاحظة|تنويه|تم إعداد|نتمنى|أتمنى|اتمنى|بالتوفيق|ننصح بزيارة|للمزيد من التفاصيل زوروا)/i.test(last)
+    ) {
+      lines.pop();
+    } else {
+      break;
+    }
+  }
 
-        var email = document.getElementById("fEmail").value.trim();
-        var url = document.getElementById("fUrl").value.trim();
-        var format = document.getElementById("fFormat").value;
-        var owner = isOwner(email);
-        var creds = getCreds(email);
+  return lines.join("\n").replace(/\n{3,}/g, "\n\n").trim();
+}
 
-        if (!owner && creds <= 0) return setAlert("genAlert", "انتهت المحاولات المجانية (0).", "err");
+async function generateWithGemini(apiKey, prompt) {
+  const models = ["gemini-2.5-flash", "gemini-2.0-flash"];
+  let lastError = "تعذر الحصول على رد من خدمة التوليد.";
 
-        var btn = document.getElementById("genBtn");
-        btn.disabled = true;
-        btn.textContent = "جاري التوليد...";
-
-        function doneBtn() {
-          btn.disabled = false;
-          btn.textContent = "توليد المحتوى";
-          applyScreenState();
-        }
-
-        fetch("/api/smart-service", {
+  for (const model of models) {
+    try {
+      const r = await fetchWithTimeout(
+        `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`,
+        {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            email: email,
-            url: url,
-            format: format,
-            lang: window.__medadLang || "ar",
-            credits: creds
+            contents: [{ parts: [{ text: prompt }] }],
+            generationConfig: { temperature: 0.25, maxOutputTokens: 1500 }
           })
-        }).then(function (res) {
-          return res.json().catch(function () { return {}; }).then(function (data) {
-            return { ok: res.ok, status: res.status, data: data };
-          });
-        }).then(function (out) {
-          doneBtn();
-          if (!out.ok || !out.data.content) {
-            return setAlert("genAlert", out.data.error || "تعذر التوليد (" + out.status + ")", "err");
-          }
-          if (!owner) setCreds(email, typeof out.data.credits === "number" ? out.data.credits : creds - 1);
-          document.getElementById("resText").textContent = out.data.content;
-          document.getElementById("resBox").style.display = "block";
-          setAlert("genAlert", "تم التوليد بنجاح.", "ok");
-        }, function (err) {
-          doneBtn();
-          setAlert("genAlert", "تعذر إتمام الطلب: " + (err && err.message ? err.message : "حاول مرة أخرى."), "err");
-        });
-      };
+        },
+        9000
+      );
+      const data = await r.json().catch(() => ({}));
+      if (!r.ok) {
+        lastError = data?.error?.message || `خطأ من النموذج (${r.status})`;
+        continue;
+      }
+      const rawText =
+        data?.candidates?.[0]?.content?.parts
+          ?.map((p) => p?.text || "")
+          .join("")
+          .trim() || "";
+      const cleanedText = cleanGeneratedOutput(rawText);
+      if (cleanedText) {
+        return { ok: true, text: cleanedText, model };
+      }
+      lastError = "لم يولد النموذج نصاً صالحاً.";
+    } catch (e) {
+      lastError = e && e.name === "AbortError" ? "انتهت مهلة التوليد." : (e?.message || "خطأ في الاتصال.");
+    }
+  }
 
-      window.medadCopyText = function () {
-        var txt = document.getElementById("resText").textContent || "";
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(txt).then(function () {
-            setAlert("genAlert", "تم نسخ النص.", "ok");
-          }, function () {
-            setAlert("genAlert", "تعذر النسخ.", "err");
-          });
-        }
-      };
+  return { ok: false, error: lastError };
+}
 
-      try {
-        renderSettings();
-        window.medadRefreshState();
-        syncDashLock();
-        window.medadOpenTab("home");
-      } catch (e) {}
-    })();
-  </script>
-</body>
-</html>
+function buildPromptByLinkType({ linkType, format, lang, sourceText, url }) {
+  const commonStrictRules = [
+    `اللغة المطلوبة: ${lang}.`,
+    "قواعد صارمة لا تقبل الاستثناء:",
+    "- ابدأ مباشرة بالعنوان الرئيسي دون أي تحية أو مقدمة أو ترحيب أو تعريف بالذات.",
+    "- اختم مباشرة بآخر سطر من المحتوى دون أي ملاحظة أو تنويه أو خاتمة مضافة.",
+    "- اعتمد فقط على المعلومات الواردة في المصدر أدناه ولا تخترع وقائع أو أرقاماً غير موجودة فيه.",
+    "- نظّم النص بعناوين واضحة وفقرات أنيقة وسلسة ومقنعة للقارئ."
+  ];
+
+  if (linkType === "video") {
+    return [
+      `أنت صانع محتوى محترف. حوّل محتوى الفيديو التالي إلى صيغة (${format}) بأسلوب جذاب ومرتب ومباشر:`,
+      ...commonStrictRules,
+      `الرابط: ${url}`,
+      "--- بيانات الفيديو ---",
+      sourceText
+    ].join("\n");
+  }
+
+  if (linkType === "channel") {
+    return [
+      "أنت محلل محتوى محترف. هذا رابط قناة يوتيوب؛ قدّم للعميل (الزيتونة) والخلاصة الصافية للقناة بأسلوب مرتب وجميل وواضح:",
+      "- ابدأ بعنوان يوضح اسم القناة وجوهرها.",
+      "- اذكر التخصص الأساسي والمحاور التي تركز عليها القناة.",
+      "- لخّص أبرز ما يخرج به المتابع من القناة في نقاط مركزة ومرتبة.",
+      "- اختم بخلاصة قصيرة توضح لمن تناسب هذه القناة، دون أي حشو أو تمطيط.",
+      ...commonStrictRules,
+      `الرابط: ${url}`,
+      "--- بيانات القناة ---",
+      sourceText
+    ].join("\n");
+  }
+
+  return [
+    "أنت محلل روابط ومحتوى رقمي. هذا رابط متجر أو شركة أو منصة أو صفحة ويب؛ حلله ووضّح للعميل ما هو هذا الرابط بدقة وبأسلوب مرتب وواضح ومباشر:",
+    "- ابدأ بعنوان يوضح هوية الرابط وما يمثله.",
+    "- حدد بوضوح طبيعة الرابط (متجر إلكتروني، شركة، منصة خدمية، مدونة، أو صفحة معلوماتية) وما يقدمه بناءً على المعطيات الظاهرة فقط.",
+    "- اذكر أبرز العناصر أو الخدمات أو المنتجات أو الأقسام الظاهرة في الصفحة بشكل منظم ومختصر.",
+    "- تجنّب أي تمطيط أو افتراضات غير موجودة في الصفحة أو أي مقدمات وتعليقات زائدة.",
+    ...commonStrictRules,
+    `الرابط: ${url}`,
+    "--- بيانات الرابط ---",
+    sourceText
+  ].join("\n");
+}
+
+export default async function handler(req, res) {
+  res.setHeader("Access-Control-Allow-Origin", "*");
+  res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
+  res.setHeader("Access-Control-Allow-Headers", "Content-Type");
+
+  if (req.method === "OPTIONS") return res.status(200).end();
+  if (req.method !== "POST") return res.status(405).json({ error: "استخدم POST." });
+
+  const apiKey = process.env.GEMINI_API_KEY;
+  if (!apiKey) {
+    return res.status(500).json({ error: "متغير البيئة GEMINI_API_KEY غير مضبوط في Vercel." });
+  }
+
+  try {
+    const body = typeof req.body === "string" ? JSON.parse(req.body || "{}") : (req.body || {});
+    const email = String(body.email || "").trim();
+    const url = String(body.url || "").trim();
+    const format = String(body.format || "مقال").trim();
+    const lang = String(body.lang || "ar").trim();
+    const isOwner = email.toLowerCase() === OWNER_EMAIL.toLowerCase();
+    const currentCredits = Number.isFinite(Number(body.credits)) ? Number(body.credits) : 3;
+
+    let parsed;
+    try {
+      parsed = new URL(url);
+      if (!["http:", "https:"].includes(parsed.protocol)) {
+        return res.status(400).json({ error: "الرابط يجب أن يبدأ بـ http:// أو https://." });
+      }
+    } catch {
+      return res.status(400).json({ error: "الرابط غير صالح." });
+    }
+
+    if (!isOwner && currentCredits <= 0) {
+      return res.status(402).json({ error: "انتهت المحاولات المجانية (0).", credits: 0 });
+    }
+
+    const ytInfo = classifyYoutubeUrl(parsed);
+    let linkType = "site";
+    let extracted;
+
+    if (ytInfo.kind === "video") {
+      linkType = "video";
+      extracted = await extractVideoSource(parsed, ytInfo.videoId);
+    } else if (ytInfo.kind === "channel") {
+      linkType = "channel";
+      extracted = await extractChannelSource(parsed.toString());
+    } else {
+      linkType = "site";
+      extracted = await extractSiteSource(parsed.toString());
+    }
+
+    if (!extracted.ok) {
+      return res.status(422).json({
+        error: extracted.error,
+        credits: isOwner ? 999999 : currentCredits
+      });
+    }
+
+    const prompt = buildPromptByLinkType({
+      linkType,
+      format,
+      lang,
+      sourceText: extracted.sourceText,
+      url: parsed.toString()
+    });
+
+    const gen = await generateWithGemini(apiKey, prompt);
+    if (!gen.ok || !gen.text) {
+      return res.status(502).json({
+        error: gen.error || "تعذر التوليد حالياً.",
+        credits: isOwner ? 999999 : currentCredits
+      });
+    }
+
+    return res.status(200).json({
+      ok: true,
+      linkType,
+      content: gen.text,
+      model: gen.model,
+      credits: isOwner ? 999999 : Math.max(0, currentCredits - 1)
+    });
+  } catch (e) {
+    return res.status(500).json({ error: e?.message || "خطأ في الخادم." });
+  }
+}
  
