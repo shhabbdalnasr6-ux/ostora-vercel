@@ -294,5 +294,92 @@
 
       <main id="t-home" class="tab-panel active-panel">
         <h1>فيديو واحد، أربعة أشكال من المحتوى</h1>
-        <p class="sub">الصق رابط يوتيوب أو مقال واختر الصيغة
- 
+        <p class="sub">الصق رابط يوتيوب أو مقال واختر الصيغة التي تريد نشرها.</p>
+
+        <form id="genForm" class="card" onsubmit="medadSubmitGen(event)">
+          <div class="field">
+            <label for="fEmail">البريد الإلكتروني</label>
+            <input id="fEmail" type="email" placeholder="you@example.com" oninput="medadRefreshState()" required>
+          </div>
+          <div class="field">
+            <label for="fUrl">رابط الفيديو أو المقال</label>
+            <input id="fUrl" type="url" placeholder="https://..." required>
+          </div>
+          <div class="field">
+            <label for="fFormat">الصيغة</label>
+            <select id="fFormat">
+              <option value="مقال">مقال</option>
+              <option value="ملخص نقاط">ملخص نقاط</option>
+              <option value="منشور سوشيال ميديا">منشور سوشيال ميديا</option>
+              <option value="سكربت فيديو">سكربت فيديو</option>
+            </select>
+          </div>
+          <p id="fHint" class="hint">أدخل بريدك لعرض رصيدك وخطتك.</p>
+          <div class="action-right">
+            <button type="submit" id="genBtn" class="main-btn">توليد المحتوى</button>
+          </div>
+          <div id="genAlert" class="alert"></div>
+        </form>
+
+        <div id="resBox" class="card">
+          <h2>النتيجة</h2>
+          <div id="resText" class="out-box"></div>
+          <div class="row-start" style="margin-top:12px;">
+            <button type="button" id="pdfBtn" class="main-btn" onclick="medadSavePdf()">حفظ في ملف PDF</button>
+          </div>
+        </div>
+      </main>
+
+      <section id="t-plans" class="card tab-panel">
+        <h2>الباقات والدفع</h2>
+        <div id="plansList"></div>
+        <div class="plan-item">
+          <h3>طرق الدفع المعتمدة</h3>
+          <p class="hint" id="payMethodsView" style="margin-bottom:6px;">Binance (محفظة / Pay ID)</p>
+          <div id="bView" class="wallet-box">لم يتم حفظ عنوان Binance بعد.</div>
+          <div class="row-start" style="margin-top:10px;">
+            <button type="button" class="ghost-btn" onclick="medadCopyWallet()">نسخ عنوان Binance</button>
+          </div>
+        </div>
+        <div class="plan-item">
+          <h3>رفع إشعار الدفع عبر واتساب</h3>
+          <p class="hint" id="waTargetView">رقم واتساب الاستلام: 0115211181</p>
+          <div class="field">
+            <label for="payPlanSelect">الباقة المختارة</label>
+            <select id="payPlanSelect"></select>
+          </div>
+          <div class="field">
+            <label for="paySender">بيانات التحويل أو الملاحظة</label>
+            <input id="paySender" type="text" placeholder="اسم المرسل أو رقم العملية">
+          </div>
+          <div class="field">
+            <label for="payReceiptFile">صورة إشعار الدفع (اختياري)</label>
+            <input id="payReceiptFile" type="file" accept="image/*">
+          </div>
+          <div class="row-start">
+            <button type="button" class="main-btn" onclick="medadSendWa()">إرسال الإشعار إلى واتساب</button>
+          </div>
+        </div>
+        <div id="payAlert" class="alert"></div>
+      </section>
+
+      <section id="t-dash" class="card tab-panel">
+        <h2>لوحة التحكم</h2>
+        <div id="dashLocked" class="plan-item">
+          <h3>إدخال كلمة السر لفتح لوحة التحكم</h3>
+          <div class="field">
+            <label for="dashPassInput">كلمة السر</label>
+            <input id="dashPassInput" type="password" placeholder="أدخل كلمة السر" onkeydown="if(event.key==='Enter'){event.preventDefault();medadUnlockDash();}">
+          </div>
+          <div class="row-start">
+            <button type="button" class="main-btn" onclick="medadUnlockDash()">دخول لوحة التحكم</button>
+          </div>
+          <div id="lockAlert" class="alert"></div>
+        </div>
+
+        <div id="dashUnlocked">
+          <p id="dInfo" class="hint">أدخل بريدك لعرض رصيدك وخطتك.</p>
+
+          <div class="plan-item">
+            <h3>مسوّق ذكاء اصطناعي (منشورات مرتبطة برابط المنصة)</h3>
+            <p class="hint">يولّد منشوراً تسويقياً مباشراً مرتبطاً برابط المنصة دون مقدمات أو ح
