@@ -168,6 +168,7 @@
       padding: 14px;
       margin-top: 8px;
     }
+
     .tab-panel { display: none; }
     .tab-panel.active-panel { display: block; }
     #resBox { display: none; }
@@ -176,21 +177,32 @@
   </style>
   <script>
     window.__medadLang = "ar";
+    window.__medadEntered = false;
+
+    function applyScreenState() {
+      var l = document.getElementById("screenLang");
+      var a = document.getElementById("screenApp");
+      if (window.__medadEntered) {
+        if (l) l.style.display = "none";
+        if (a) a.style.display = "block";
+      } else {
+        if (a) a.style.display = "none";
+        if (l) l.style.display = "block";
+      }
+    }
+
     function openMedadApp(lang) {
       window.__medadLang = lang || "ar";
+      window.__medadEntered = true;
       document.documentElement.lang = window.__medadLang;
       document.documentElement.dir = window.__medadLang === "ar" ? "rtl" : "ltr";
-      var l = document.getElementById("screenLang");
-      var a = document.getElementById("screenApp");
-      if (l) l.style.display = "none";
-      if (a) a.style.display = "block";
+      applyScreenState();
       try { window.scrollTo(0, 0); } catch (e) {}
     }
+
     function showMedadLangScreen() {
-      var l = document.getElementById("screenLang");
-      var a = document.getElementById("screenApp");
-      if (a) a.style.display = "none";
-      if (l) l.style.display = "block";
+      window.__medadEntered = false;
+      applyScreenState();
       try { window.scrollTo(0, 0); } catch (e) {}
     }
   </script>
@@ -322,5 +334,355 @@
               <label for="editMethods">طرق الدفع</label>
               <input id="editMethods" type="text">
             </div>
-            <div class="
+            <div class="field">
+              <label for="bInput">عنوان محفظة Binance أو Pay ID</label>
+              <input id="bInput" type="text">
+            </div>
+            <div class="field">
+              <label for="waInput">رقم واتساب لاستلام إشعارات الدفع</label>
+              <input id="waInput" type="text">
+            </div>
+            <div class="row-start">
+              <button type="button" class="main-btn" onclick="medadSaveSettings()">حفظ التعديلات</button>
+              <button type="button" class="ghost-btn" onclick="medadResetSettings()">استعادة الافتراضي</button>
+              <button type="button" class="ghost-btn" onclick="medadLockDash()">قفل لوحة التحكم</button>
+            </div>
+          </div>
+          <p class="hint" style="margin-bottom:0;">التجربة المجانية الدائمة مفعّلة حصرياً لبريد <strong>shhabbdalnasr6@gmail.com</strong> فقط.</p>
+          <div id="dashAlert" class="alert"></div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var OWNER = "shhabbdalnasr6@gmail.com";
+      var DASH_PASS = "aA@56780";
+      var DEF_PLAN1 = "الباقة المجانية (Free) — 0$ (3 محاولات مجانية)";
+      var DEF_PLAN2 = "باقة صناع المحتوى — 9$ / شهرياً عبر Binance";
+      var DEF_PLAN3 = "الباقة المفتوحة — 19$ / شهرياً عبر Binance";
+      var DEF_METHODS = "Binance (محفظة USDT / Pay ID)";
+      var DEF_WALLET = "";
+      var DEF_WA = "0115211181";
+
+      var mem = {};
+      var dashAuth = false;
+
+      function readS(k) {
+        try { if (window.localStorage) return window.localStorage.getItem(k); } catch (e) {}
+        return Object.prototype.hasOwnProperty.call(mem, k) ? mem[k] : null;
+      }
+
+      function writeS(k, v) {
+        mem[k] = String(v);
+        try { if (window.localStorage) window.localStorage.setItem(k, String(v)); } catch (e) {}
+      }
+
+      function syncDashLock() {
+        var l = document.getElementById("dashLocked");
+        var u = document.getElementById("dashUnlocked");
+        if (l) l.style.display = dashAuth ? "none" : "block";
+        if (u) u.style.display = dashAuth ? "block" : "none";
+      }
+
+      window.medadOpenTab = function (name) {
+        if (window.__medadEntered) applyScreenState();
+        var tabs = document.querySelectorAll(".tab-btn[data-t]");
+        for (var i = 0; i < tabs.length; i++) {
+          if (tabs[i].getAttribute("data-t") === name) tabs[i].classList.add("active");
+          else tabs[i].classList.remove("active");
+        }
+        var panels = document.querySelectorAll(".tab-panel");
+        for (var j = 0; j < panels.length; j++) {
+          if (panels[j].id === "t-" + name) {
+            panels[j].classList.add("active-panel");
+            panels[j].style.display = "block";
+          } else {
+            panels[j].classList.remove("active-panel");
+            panels[j].style.display = "none";
+          }
+        }
+        if (name === "dash") syncDashLock();
+      };
+
+      function setAlert(id, text, type) {
+        var el = document.getElementById(id);
+        if (!el) return;
+        el.textContent = text;
+        el.className = "alert " + (type || "ok");
+      }
+
+      window.medadUnlockDash = function () {
+        var val = document.getElementById("dashPassInput").value;
+        if (val === DASH_PASS) {
+          dashAuth = true;
+          document.getElementById("dashPassInput").value = "";
+          document.getElementById("lockAlert").className = "alert";
+          syncDashLock();
+        } else {
+          setAlert("lockAlert", "كلمة السر غير صحيحة.", "err");
+        }
+      };
+
+      window.medadLockDash = function () {
+        dashAuth = false;
+        syncDashLock();
+      };
+
+      function getS() {
+        var out = {
+          plan1: DEF_PLAN1,
+          plan2: DEF_PLAN2,
+          plan3: DEF_PLAN3,
+          methods: DEF_METHODS,
+          wallet: DEF_WALLET,
+          whatsapp: DEF_WA
+        };
+        try {
+          var raw = readS("medad_settings_v100");
+          if (raw) {
+            var p = JSON.parse(raw);
+            if (p && typeof p === "object") {
+              if (p.plan1) out.plan1 = p.plan1;
+              if (p.plan2) out.plan2 = p.plan2;
+              if (p.plan3) out.plan3 = p.plan3;
+              if (p.methods) out.methods = p.methods;
+              if (typeof p.wallet === "string") out.wallet = p.wallet;
+              if (p.whatsapp) out.whatsapp = p.whatsapp;
+            }
+          }
+        } catch (e) {}
+        return out;
+      }
+
+      function saveS(obj) {
+        writeS("medad_settings_v100", JSON.stringify(obj));
+        renderSettings();
+      }
+
+      function normalizeWa(num) {
+        var digits = String(num || "").replace(/\D+/g, "");
+        if (!digits) return "249115211181";
+        if (digits.indexOf("0") === 0 && digits.length === 10) return "249" + digits.slice(1);
+        return digits;
+      }
+
+      function renderSettings() {
+        var s = getS();
+        document.getElementById("editPlan1").value = s.plan1;
+        document.getElementById("editPlan2").value = s.plan2;
+        document.getElementById("editPlan3").value = s.plan3;
+        document.getElementById("editMethods").value = s.methods;
+        document.getElementById("bInput").value = s.wallet;
+        document.getElementById("waInput").value = s.whatsapp || DEF_WA;
+
+        document.getElementById("payMethodsView").textContent = "طرق الدفع: " + (s.methods || "Binance");
+        document.getElementById("bView").textContent = s.wallet
+          ? "عنوان / Pay ID الخاص بـ Binance: " + s.wallet
+          : "لم يتم حفظ عنوان Binance بعد.";
+        document.getElementById("waTargetView").textContent = "رقم واتساب الاستلام: " + (s.whatsapp || DEF_WA);
+
+        var plans = [s.plan1, s.plan2, s.plan3].filter(Boolean);
+        var listEl = document.getElementById("plansList");
+        var selEl = document.getElementById("payPlanSelect");
+        listEl.innerHTML = "";
+        selEl.innerHTML = "";
+
+        for (var idx = 0; idx < plans.length; idx++) {
+          var pText = plans[idx];
+          var opt = document.createElement("option");
+          opt.value = pText;
+          opt.textContent = pText;
+          selEl.appendChild(opt);
+
+          var box = document.createElement("div");
+          box.className = "plan-item";
+          var title = document.createElement("h3");
+          title.textContent = pText;
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = idx === 0 ? "ghost-btn" : "main-btn";
+          btn.style.marginTop = "8px";
+          btn.textContent = "اختيار هذه الباقة";
+          btn.onclick = (function (txt) {
+            return function () {
+              selEl.value = txt;
+              var w = getS().wallet;
+              setAlert("payAlert", w ? txt + " — حوّل إلى Binance: " + w + " ثم أرسل الإشعار أدناه." : txt + " — أرسل إشعار الدفع أدناه.", "ok");
+            };
+          })(pText);
+          box.appendChild(title);
+          box.appendChild(btn);
+          listEl.appendChild(box);
+        }
+      }
+
+      window.medadSaveSettings = function () {
+        saveS({
+          plan1: document.getElementById("editPlan1").value.trim() || DEF_PLAN1,
+          plan2: document.getElementById("editPlan2").value.trim() || DEF_PLAN2,
+          plan3: document.getElementById("editPlan3").value.trim() || DEF_PLAN3,
+          methods: document.getElementById("editMethods").value.trim() || DEF_METHODS,
+          wallet: document.getElementById("bInput").value.trim(),
+          whatsapp: document.getElementById("waInput").value.trim() || DEF_WA
+        });
+        setAlert("dashAlert", "تم حفظ الباقات وطرق الدفع ورقم واتساب.", "ok");
+      };
+
+      window.medadResetSettings = function () {
+        saveS({
+          plan1: DEF_PLAN1,
+          plan2: DEF_PLAN2,
+          plan3: DEF_PLAN3,
+          methods: DEF_METHODS,
+          wallet: DEF_WALLET,
+          whatsapp: DEF_WA
+        });
+        setAlert("dashAlert", "تمت استعادة الإعدادات الافتراضية.", "ok");
+      };
+
+      window.medadCopyWallet = function () {
+        var w = (getS().wallet || "").trim();
+        if (!w) return setAlert("payAlert", "لا يوجد عنوان Binance محفوظ لنسخه.", "err");
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(w).then(function () {
+            setAlert("payAlert", "تم نسخ عنوان Binance.", "ok");
+          }, function () {
+            setAlert("payAlert", "تعذر النسخ.", "err");
+          });
+        }
+      };
+
+      window.medadSendWa = function () {
+        var s = getS();
+        var waNum = normalizeWa(s.whatsapp || DEF_WA);
+        var plan = document.getElementById("payPlanSelect").value || "";
+        var sender = document.getElementById("paySender").value.trim();
+        var fileInput = document.getElementById("payReceiptFile");
+        var fileObj = fileInput && fileInput.files && fileInput.files[0];
+        var fileNote = fileObj ? " (ملف الإشعار: " + fileObj.name + " - أرفقه في محادثة واتساب)" : "";
+
+        var lines = [
+          "إشعار دفع جديد - منصة مداد",
+          "الباقة: " + plan,
+          "طريقة الدفع: " + (s.methods || "Binance")
+        ];
+        if (sender) lines.push("بيانات التحويل: " + sender);
+        if (fileNote) lines.push(fileNote);
+
+        var url = "https://wa.me/" + waNum + "?text=" + encodeURIComponent(lines.join("\n"));
+        window.open(url, "_blank", "noopener,noreferrer");
+        setAlert("payAlert", "تم فتح واتساب على الرقم " + (s.whatsapp || DEF_WA) + ".", "ok");
+      };
+
+      function isOwner(email) {
+        return String(email || "").trim().toLowerCase() === OWNER.toLowerCase();
+      }
+
+      function credKey(email) {
+        return "medad_c_v100_" + encodeURIComponent(String(email || "guest").trim().toLowerCase() || "guest");
+      }
+
+      function getCreds(email) {
+        if (isOwner(email)) return 999999;
+        var k = credKey(email);
+        var raw = readS(k);
+        if (raw === null) {
+          writeS(k, "3");
+          return 3;
+        }
+        var n = Number(raw);
+        return isFinite(n) && n >= 0 ? Math.floor(n) : 3;
+      }
+
+      function setCreds(email, val) {
+        if (isOwner(email)) return;
+        writeS(credKey(email), String(Math.max(0, Math.floor(Number(val) || 0))));
+        window.medadRefreshState();
+      }
+
+      window.medadRefreshState = function () {
+        var em = document.getElementById("fEmail").value.trim();
+        var owner = isOwner(em);
+        var cText = owner ? "دائم (للأبد)" : String(getCreds(em));
+        var pText = owner ? "VIP دائم (خاص بالمالك)" : "Free";
+        var line = em ? "البريد: " + em + " | المحاولات المتبقية: " + cText + " | الخطة: " + pText : "أدخل بريدك لعرض رصيدك وخطتك.";
+        document.getElementById("fHint").textContent = line;
+        document.getElementById("dInfo").textContent = line;
+      };
+
+      window.medadSubmitGen = function (e) {
+        if (e && e.preventDefault) e.preventDefault();
+        window.__medadEntered = true;
+        applyScreenState();
+
+        var email = document.getElementById("fEmail").value.trim();
+        var url = document.getElementById("fUrl").value.trim();
+        var format = document.getElementById("fFormat").value;
+        var owner = isOwner(email);
+        var creds = getCreds(email);
+
+        if (!owner && creds <= 0) return setAlert("genAlert", "انتهت المحاولات المجانية (0).", "err");
+
+        var btn = document.getElementById("genBtn");
+        btn.disabled = true;
+        btn.textContent = "جاري التوليد...";
+
+        function doneBtn() {
+          btn.disabled = false;
+          btn.textContent = "توليد المحتوى";
+          applyScreenState();
+        }
+
+        fetch("/api/smart-service", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            email: email,
+            url: url,
+            format: format,
+            lang: window.__medadLang || "ar",
+            credits: creds
+          })
+        }).then(function (res) {
+          return res.json().catch(function () { return {}; }).then(function (data) {
+            return { ok: res.ok, status: res.status, data: data };
+          });
+        }).then(function (out) {
+          doneBtn();
+          if (!out.ok || !out.data.content) {
+            return setAlert("genAlert", out.data.error || "تعذر التوليد (" + out.status + ")", "err");
+          }
+          if (!owner) setCreds(email, typeof out.data.credits === "number" ? out.data.credits : creds - 1);
+          document.getElementById("resText").textContent = out.data.content;
+          document.getElementById("resBox").style.display = "block";
+          setAlert("genAlert", "تم التوليد بنجاح.", "ok");
+        }, function (err) {
+          doneBtn();
+          setAlert("genAlert", "تعذر إتمام الطلب: " + (err && err.message ? err.message : "حاول مرة أخرى."), "err");
+        });
+      };
+
+      window.medadCopyText = function () {
+        var txt = document.getElementById("resText").textContent || "";
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(txt).then(function () {
+            setAlert("genAlert", "تم نسخ النص.", "ok");
+          }, function () {
+            setAlert("genAlert", "تعذر النسخ.", "err");
+          });
+        }
+      };
+
+      try {
+        renderSettings();
+        window.medadRefreshState();
+        syncDashLock();
+        window.medadOpenTab("home");
+      } catch (e) {}
+    })();
+  </script>
+</body>
+</html>
  
